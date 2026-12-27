@@ -7,7 +7,7 @@
   <link rel="icon" href="data:,">
 <script id="delivery22">
 if(location.hash==='#campus-ack22'&&location.protocol==='file:'){try{history.replaceState({...history.state,campusWelcome22:true},'',location.href.split('#')[0])}catch{}}
-globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>"./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")})({"wharf.html":"1a0ed1af33fd0757","field.js":"bbb1e6c2b27552d0","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"76cc64f7f9252a0b","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140"});
+globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>"./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")})({"wharf.html":"1a0ed1af33fd0757","field.js":"bbb1e6c2b27552d0","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"afc952c1764c2b1c","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140"});
 (function delivery22(){
   /* A24:transport */
   const httpA24=/^https?:$/.test(location.protocol)&&!location.hash&&!location.search&&window.crypto?.subtle&&
@@ -15,7 +15,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
     typeof Response==='function'&&'body' in Response.prototype;
   let splitA24=null,failCount24=0;
   if(httpA24){try{new DecompressionStream('gzip');splitA24=(function transport(manifest){
- const memo=new Map(),bad=new Set();
+ const memo=new Map(),bad=new Set(),pending48=new Set();
  const sum=a=>a.reduce((s,r)=>s+r[1],0);
  const a=window.campusA24={total:sum(manifest.primary),checked:0,late:'waiting'};
  const report=()=>{
@@ -26,12 +26,13 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
  };
  window.addEventListener('campus22-phase',report);
  a.report=report;
- a.disable=()=>{memo.clear();delete a.model;window.removeEventListener('campus22-phase',report);const t=document.getElementById('a24bytes');if(t)t.hidden=true};
+ a.disable=()=>{for(const ctrl of pending48)ctrl.abort();pending48.clear();memo.clear();delete a.model;window.removeEventListener('campus22-phase',report);const t=document.getElementById('a24bytes');if(t)t.hidden=true};
  async function get(row,primary){
    const [hash,n]=row;
    if(memo.has(hash))return memo.get(hash);
    const task=(async()=>{
      const controller=new AbortController();
+     pending48.add(controller);
      let timer;
      const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),30000)};
      try{
@@ -50,9 +51,9 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
        if(pos!==n||actual!==hash)throw Error('校验失败');
        const stream=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));
        const decoded=await new Response(stream).arrayBuffer();
-       if(primary){a.checked+=n;report()}
+       if(primary&&window.campusA24===a){a.checked+=n;report()}
        bad.delete(hash);return decoded
-     }finally{clearTimeout(timer)}
+     }finally{clearTimeout(timer);pending48.delete(controller)}
    })();
    memo.set(hash,task);
    try{return await task}catch(e){bad.add(hash);memo.delete(hash);throw e}
@@ -62,7 +63,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
    async function work(){
      while(!failed&&next<rows.length){
        const row=rows[next++];
-       try{await get(row,primary)}catch(e){failed=e}
+       try{await get(row,primary)}catch(e){failed=true;throw e}
      }
    }
    await Promise.all([work(),work(),work()]);
@@ -96,17 +97,53 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
    release(manifest.late);return buf;
  };
  return a
-})({"primary":[["5d65a8fc395e168ac8eb70fb10f30aa5b3d9f6dce7d4b91a6f4e423cf245c947",90961,"model"],["65a71bb86256e6cfb08a88b161dfcd3a9b65cc43e8f9324c499fd801b4027f9a",384965,"model"],["23df2ac9754393d0dbc7abf4cb08c77f78b67794e6dbc058d32324dd4fdae55b",427827,"model"],["1204b286e67690d193eb23a4ba91f8436e9523b0ac3654b50d40c0e91c290227",453529,"model"],["0bece89a17067b46ea33293baa36ec1320d3197e0259f272c73b67df9caa9804",424436,"model"],["38b4d08e5ae5230fd8adf31b8f3262120918723a79bd19289566f2eb93f91803",479636,"model"],["372aaaa95ede5ac115074c5bdbd15a659f9505a0282c4fe5cfff1b2d3aa730f8",87151,"model"],["81f02f51f80488abd29fb06ef275923ee424a636c4de5732095672760343a07d",226031,"script"],["537108c9ee0197671a86f892afa9e9b8cfa67fbaa2c4b3377a99b7d08f77b822",368480,"script"],["6dea30206dfa12f3bc7c7cbd6f30ceb5961e1fe7aff0dac91ee16fc10c98b9b7",394737,"script"],["83470e1b3ec8e1ddec77f46fdc45a1baaf2d2726d181095306dd83baeea886db",106664,"script"]],"late":[["f8952ce8ea4027aab95dba9704f44d1f5c2ffee8a520f0ebe120a4bc4b9e11f0",354996,"images"],["b13fd69f90427585ae1d150de0fcb35cc1ee779072c450ef0446417101b6aa9a",349189,"images"],["323e29cc5e86a37fb5df70876206bb26935315599087a0024437ea6a5ab41875",218540,"images"]]})}catch{}}
+})({"primary":[["5d65a8fc395e168ac8eb70fb10f30aa5b3d9f6dce7d4b91a6f4e423cf245c947",90961,"model"],["65a71bb86256e6cfb08a88b161dfcd3a9b65cc43e8f9324c499fd801b4027f9a",384965,"model"],["23df2ac9754393d0dbc7abf4cb08c77f78b67794e6dbc058d32324dd4fdae55b",427827,"model"],["1204b286e67690d193eb23a4ba91f8436e9523b0ac3654b50d40c0e91c290227",453529,"model"],["0bece89a17067b46ea33293baa36ec1320d3197e0259f272c73b67df9caa9804",424436,"model"],["38b4d08e5ae5230fd8adf31b8f3262120918723a79bd19289566f2eb93f91803",479636,"model"],["372aaaa95ede5ac115074c5bdbd15a659f9505a0282c4fe5cfff1b2d3aa730f8",87151,"model"],["81f02f51f80488abd29fb06ef275923ee424a636c4de5732095672760343a07d",226031,"script"],["90041dbee2733c8aba17050697942aad75bdc286583f123b74c544bb5af8e609",368500,"script"],["41b182b68a78e26ef819594acfcf2ee02e23e31af19336ac52e6a48a8bbab5a0",394746,"script"],["83470e1b3ec8e1ddec77f46fdc45a1baaf2d2726d181095306dd83baeea886db",106664,"script"]],"late":[["f8952ce8ea4027aab95dba9704f44d1f5c2ffee8a520f0ebe120a4bc4b9e11f0",354996,"images"],["b13fd69f90427585ae1d150de0fcb35cc1ee779072c450ef0446417101b6aa9a",349189,"images"],["323e29cc5e86a37fb5df70876206bb26935315599087a0024437ea6a5ab41875",218540,"images"]]})}catch{}}
 
   let job;
+  function full48(){
+    const ctrl=new AbortController(),stop=()=>ctrl.abort();
+    delivery.stopped48=false;
+    let timer;
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(stop,30000)};
+    delivery.cancel48=stop;
+    delivery.userStop48=()=>{if(active()){delivery.stopped48=true;stop()}};
+    const active=()=>delivery.cancel48===stop&&!ctrl.signal.aborted;
+    const run=async()=>{
+      try{
+        arm();
+        const response=await fetch(globalThis.campusAsset38('campus-mode15.js'),{signal:ctrl.signal,mode:'same-origin',redirect:'error'});
+        if(!active()||!response.ok)return false;
+        const reader=response.body.getReader(),chunks=[];
+        for(;;){
+          const part=await reader.read();
+          if(!active())return false;
+          if(part.done)break;
+          if(part.value.byteLength){arm();chunks.push(part.value)}
+        }
+        clearTimeout(timer);
+        const body=await new Blob(chunks).arrayBuffer();
+        if(!active())return false;
+        const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',body));
+        if(!active()||Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('')!=='afc952c1764c2b1c960f24cd8bba6e94068248e358df1db481de0003f2f27b1a')return false;
+        const script=document.createElement('script');
+        script.textContent=new TextDecoder('utf-8',{fatal:true}).decode(body);
+        try{document.head.append(script);return typeof window.prepareCampusScene==='function'}
+        finally{script.remove()}
+      }catch{return false}
+      finally{clearTimeout(timer)}
+    };
+    const stopped=new Promise(resolve=>ctrl.signal.addEventListener('abort',()=>resolve(false),{once:true}));
+    return Promise.race([stopped,run()]).finally(()=>{if(delivery.cancel48===stop)delivery.cancel48=null})
+  }
   const delivery=window.campusDelivery22={
     entered:false,
-    retry(){job=null;this.entered=true},
+    retry(){if(splitA24?.fallback)this.full48=true;job=null;this.entered=true},
     take(){
       if(job)return job;
       performance.mark('scene-request');
       if(splitA24&&failCount24<2)return job=splitA24.take().then(ok=>{if(!ok&&++failCount24>=2)splitA24.fallback=true;return ok});
       if(splitA24){splitA24.disable?.();splitA24=null;delete window.campusA24}
+      if(this.full48)return job=full48();
       job=new Promise(resolve=>{
         const tag=document.createElement('script');
         tag.src=globalThis.campusAsset38('campus-mode15.js');
@@ -3329,6 +3366,7 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
     if(!box.open)return;
     waiting=false;
     box.close();
+    if(reason==='exit')window.campusDelivery22?.userStop48?.();
     io[reason]();
   }
   const s03=(function quickS03(box,close){
@@ -3381,7 +3419,8 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
   list.replaceChildren();list.scrollTop=0;
   const term=norm(q.value);
   const dorm46=/^(?:景明轩|男生宿舍|男生公寓|男寝|男宿|男生寝室)(?:第)?([abc])(?:栋|座|幢|号楼|楼)?(?:男生宿舍|男生公寓)?$/.exec(term);
-  const part46=dorm46&&window.port?.w06?.part('w06-jm-'+({a:'s',b:'m',c:'n'})[dorm46[1]]);
+  const renhe48=/^人和轩(?:第)?e(?:座|栋|幢|楼|号楼|号)?$/.test(term);
+  const part46=renhe48?window.port?.w06?.part('w06-ac01-e'):dorm46&&window.port?.w06?.part('w06-jm-'+({a:'s',b:'m',c:'n'})[dorm46[1]]);
   if(rows)for(const row of (part46?[{id:part46.view,name:part46.name,hint:part46.hint}]:rows.filter(x=>!term||x.words.some(w=>w.includes(term)))).sort((a,b)=>Number(norm(b.name)===term)-Number(norm(a.name)===term))){
    const b=document.createElement('button'),label=document.createElement('span'),sub=document.createElement('small'),action=document.createElement('strong');
    b.type='button';label.textContent=row.name;sub.textContent=row.hint;label.append(sub);
@@ -3431,12 +3470,12 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
     phase=name;
     box.dataset.phase=name;
     const failed=phase==='failed';
-    el('title').textContent=failed?'3D 校园加载失败':'正在加载 3D 校园';
+    el('title').textContent=failed?(window.campusDelivery22?.stopped48?'已停止加载':'3D 校园加载失败'):'正在加载 3D 校园';
     el('sub').textContent=failed?(error||'请检查网络或本地文件后重试。'):'正在准备校园建筑与漫游模式';
-    el('stage').textContent=failed?'也可以先打开二维地图。':parts[name];
+    el('stage').textContent=failed?'也可以先打开二维地图。':name==='loading'&&window.campusDelivery22?.full48?'正在载入完整包，可停止后重试':parts[name];
     el('hint').textContent=failed?'':waiting?'仍在继续加载，就绪后自动进入。':'准备好后将自动进入校园。';
     el('hint').hidden=failed;
-    el('primary').textContent=failed?(window.campusA24?.fallback?'重试完整包':'重试'):'继续等待';
+    el('primary').textContent=failed?((window.campusA24?.fallback||window.campusDelivery22?.full48)?'重试完整包':'重试'):(name==='loading'&&window.campusDelivery22?.full48?'停止加载':'继续等待');
   }
   function start(name,error){
     if(name==='ready'||box.open||typeof box.showModal!=='function')return;
@@ -3448,6 +3487,7 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
   el('primary').onclick=()=>{
     if(!box.open)return;
     if(phase==='failed'){io.retry();return}
+    if(phase==='loading'&&window.campusDelivery22?.cancel48){window.campusDelivery22.userStop48();return}
     waiting=true;update(phase)
   };
   el('exit').onclick=()=>close('exit');
@@ -4263,7 +4303,7 @@ by('quick-map').onclick=()=>walk.open(null);by('go-walk').onclick=()=>ui.open(ta
       if(state.phase==='loading')message.textContent='三维校园还在加载，请稍候。也可以先用二维地图找楼。'
     },2400);
     if(!await delivery.take()){
-      fail(location.protocol==='file:'?'未能读取校园模型。请确认已完整解压文件夹，再重试。':'模型未能加载。请检查网络后重试，或先用二维地图找楼。',true);
+      fail(delivery.stopped48?'已停止加载，可以重试完整包或先用二维地图。':location.protocol==='file:'?'未能读取校园模型。请确认已完整解压文件夹，再重试。':'模型未能加载。请检查网络后重试，或先用二维地图找楼。',true);
       return
     }
     clearTimeout(slow);
