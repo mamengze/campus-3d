@@ -924,8 +924,8 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();halt();paused=
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 if(embedded){
  $('roomName').textContent='样间说明';$('info').querySelector('.badge').setAttribute('hidden','');
- $('exit').setAttribute('aria-label','返回校园');$('exit').title='返回校园 (Esc)';
- $('exit').querySelector('span').textContent='返回校园'
+ $('exit').setAttribute('aria-label','退出室内');$('exit').title='退出室内 (Esc)';
+ $('exit').querySelector('span').textContent='退出室内'
 }
 resize();draw();$('loading').remove();$('tools').hidden=false;canvas.dataset.ready='true';
 window.U05Classroom=Object.freeze({

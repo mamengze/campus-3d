@@ -1063,8 +1063,8 @@ function signal(kind){
  if(embedded)window.parent.postMessage({type:'campus:V05:'+kind,version:1},'*')
 }
 if(embedded){
- const go=$('[data-act=exit]');go.setAttribute('aria-label','返回校园');go.title='返回校园 Esc';
- go.querySelector('span').textContent='返回校园';
+ const go=$('[data-act=exit]');go.setAttribute('aria-label','退出室内');go.title='退出室内 Esc';
+ go.querySelector('span').textContent='退出室内';
  addEventListener('keydown',e=>{
   if(e.key!=='Escape'||!live)return;
   e.preventDefault();if(e.repeat)return;

@@ -636,8 +636,8 @@ by('enter').onclick=()=>{
  canvas.focus();reset()
 };
 if(inside){
- by('exit').setAttribute('aria-label','返回校园');by('exit').title='返回校园 (Esc)';
- by('exit').querySelector('span').textContent='返回校园'
+ by('exit').setAttribute('aria-label','退出室内');by('exit').title='退出室内 (Esc)';
+ by('exit').querySelector('span').textContent='退出室内'
 }
 by('brand').onclick=()=>{clear();guide.showModal();guide.querySelector('.room-reading').scrollTop=0};
 by('reset').onclick=reset;by('exit').onclick=exit;
