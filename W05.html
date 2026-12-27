@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2eee7"><title>宿舍样间 · 沧州校区</title>
+<style>
+:root{--wine:#8c3541;--ink:#302d2a;--paper:#fffdf9f5;--rim:1px solid #ffffff9c;--depth:0 2px 4px #35292c12,0 8px 24px #33232224;--gap:18px;
+--left:max(var(--gap),env(safe-area-inset-left));--right:max(var(--gap),env(safe-area-inset-right));--top:max(var(--gap),env(safe-area-inset-top));--bottom:max(var(--gap),env(safe-area-inset-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#eae7e1;color:#342e30;font:15px/1.5 'Microsoft YaHei UI','PingFang SC',sans-serif;overscroll-behavior:none;user-select:none}
+#room{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#room:active{cursor:grabbing}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:inherit;white-space:nowrap;line-height:1.2;font-family:inherit;font-size:14px;font-weight:600;background:none;min-height:44px;min-width:44px;border:0;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #078398;outline-offset:2px}
+button:active{background:#eee5de}
+@media(hover:hover){button:hover{background:#e7ded7}#walk:hover,#enter:hover{background:#722936}}
+.plate{background:var(--paper);border:var(--rim);border-radius:14px;box-shadow:var(--depth)}
+#brand{position:fixed;left:var(--left);top:var(--top);padding:8px 13px 8px 9px;gap:10px;text-align:left}
+#brand .bed{background:var(--wine);color:#fff8ee;width:38px;height:38px;padding:6px;border-radius:9px;stroke-width:1.55}
+#brand b{display:block;font-size:16px;letter-spacing:.065em}
+#brand small{font-size:11px;display:block;font-weight:500;letter-spacing:.026em;margin-top:3px;color:#70625d}
+#brand .info{width:16px;height:16px;color:#896e67}
+#actions{position:fixed;right:var(--right);top:var(--top);display:flex;padding:3px;align-items:center}
+#actions button,#turn{border-radius:10px}
+#actions i{width:1px;height:21px;background:#ded6d2}
+#actions svg,#turn svg{color:var(--wine)}
+#dock{position:fixed;bottom:var(--bottom);left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;padding:4px}
+#walk,#enter{background:var(--wine);color:white;border-radius:10px;padding-inline:19px}
+#walk:active{background:#60222e}
+#dock .hint{font-size:12px;color:#665752;padding:0 12px;white-space:nowrap}
+#turn{padding:0 13px}
+#pad{display:none;position:fixed;left:var(--left);bottom:var(--bottom);width:104px;height:104px;background:#31252861;box-shadow:inset 0 0 0 1px #ffffffa8,0 3px 14px #3527212b;border-radius:100%;touch-action:none;cursor:move}
+#pad svg{width:100%;height:100%;stroke:#fff8ef;stroke-width:2.2}
+#pad i{position:absolute;top:29%;left:29%;height:42%;width:42%;border-radius:100%;background:#fffaf3;box-shadow:0 4px 10px #382b3277;pointer-events:none}
+#notice{position:fixed;top:calc(var(--top) + 69px);left:50%;transform:translateX(-50%);background:#2e2626df;color:#fff;font-size:13px;border-radius:11px;padding:9px 14px;pointer-events:none;text-align:center;width:max-content;max-width:85%}
+dialog{width:min(410px,92vw);padding:22px;border:0;border-radius:18px;background:#fffdf8;color:#382f30;max-height:90dvh;overflow-y:auto}
+dialog h2{font-size:19px;margin:0}
+dialog p{font-size:14px;color:#605456}
+dialog button{border-radius:9px;background:#f1e8de}
+dialog::backdrop{background:#2018176e}
+.cover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#f3efe9;z-index:9;overflow-y:auto}
+.cover div{margin:auto;padding:24px}
+.cover h1{font-size:24px;margin:6px 0 18px}
+.cover small{color:#87505a;letter-spacing:.16em}
+#problem{max-width:38ch;margin:auto}
+@media(pointer:coarse),(max-width:790px),(max-height:490px){
+ :root{--gap:11px}#pad{display:block}#dock{left:auto;right:var(--right);transform:none}
+ #dock .hint{display:none}#actions button,#turn{padding:0 10px}#brand{padding:6px 9px 6px 7px;gap:6px}#brand .bed{width:33px;height:33px}#brand b{font-size:15px}
+}
+@media(max-width:525px),(max-height:365px){
+ :root{--gap:8px}#actions{padding:1px}#actions button{padding:0 10px}#actions span{display:none}
+ #brand small{font-size:10px}#brand b{font-size:14px}#dock{gap:1px;padding:3px}
+ #dock button{font-size:13px;gap:5px;padding:0 10px}#dock svg{width:17px;height:17px}
+ #pad{width:90px;height:90px}#notice{top:calc(var(--top) + 53px);font-size:12px}
+}
+@media(max-height:300px){#pad{width:74px;height:74px}#brand small{display:none}#brand .bed{width:29px;height:29px}#notice{top:50%;transform:translate(-50%,-50%)}}
+@media(max-width:350px){#pad{width:84px;height:84px}#dock button{padding-inline:8px}#brand{gap:5px}}
+</style></head>
+<body><canvas id="room" tabindex="0" aria-label="无人宿舍样间。拖动环顾，方向键或摇杆行走，R 复位，Esc 退出。"></canvas>
+<button class="plate" id="brand" aria-label="宿舍样间，查看范围与操作说明" aria-haspopup="dialog">
+<svg class="bed" viewBox="0 0 24 24"><path d="M3 3v18M21 3v18M3 8h18M3 17h18M4 5h4v3M4 14h4v3M15 8v13M15 11h6m-6 3h6m-6 6h6"/></svg>
+<span><b>宿舍样间</b><small>空置展示 · 局部估算</small></span>
+<svg class="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg></button>
+<div id="actions" class="plate"><button id="reset" title="复位 (R)" aria-label="复位到门口"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .9 6"/></svg><span>复位</span></button><i></i><button id="exit" aria-label="退出样间" title="退出样间 (Esc)"><svg viewBox="0 0 24 24"><path d="M13 4H4v16h9M9 12h12m-5-5 5 5-5 5"/></svg><span>退出</span></button></div>
+<div id="pad" aria-label="左手摇杆"><svg viewBox="0 0 100 100"><path d="M44 13l6-5 6 5m0 74-6 5-6-5M13 56l-5-6 5-6m74 0 5 6-5 6"/></svg><i></i></div>
+<div id="dock" class="plate"><span class="hint">WASD 行走　拖动环视</span>
+<button id="turn" aria-label="回头"><svg viewBox="0 0 24 24"><path d="M19 20v-9a7 7 0 0 0-14 0v5m-4-4 4 4 4-4"/></svg>回头</button>
+<button id="walk"><svg viewBox="0 0 24 24"><path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/></svg><span>走到窗边</span></button></div>
+<output hidden id="notice" role="status"></output>
+<dialog id="guide"><h2>宿舍样间</h2><p>根据校园影像中的空置房间估算。门口左侧为红柜，三架上下床分列走道两旁。窗端为展示边界。</p><p>此处不对应具体楼栋或房间。背面和尺寸为示意，不能据此判断实地通行。</p><p>拖动环顾，用左侧摇杆、WASD 或方向键移动，Q 和 E 转向。选「走到窗边」后可随时手动接管。R 复位，Esc 退出。</p><form method="dialog"><button>继续参观</button></form></dialog>
+<div class="cover" id="load"><div><small>沧州校区</small><h1>宿舍样间</h1><p id="problem">正在准备场景…</p></div></div>
+<div class="cover" hidden id="end"><div><small>沧州校区</small><h1>已退出宿舍样间</h1><button id="enter">重新进入</button></div></div>
+<script type="x-shader/x-vertex" id="vshader">#version 300 es
+precision highp float;
+layout(location=0) in vec3 aP;
+layout(location=1) in vec3 aN;
+layout(location=2) in vec4 aC;
+out vec3 P;
+out vec3 N;
+flat out vec4 K;
+uniform vec3 eye;
+uniform vec4 pose;
+uniform vec2 scale;
+uniform float mirror;
+void main(){
+ P=aP;N=aN;K=aC;
+ vec3 d=aP;d.y*=mirror;d-=eye;
+ vec3 front=vec3(pose.x,0.,pose.y);
+ float z=dot(d,front);
+ float f=z*pose.w+d.y*pose.z;
+ vec2 xy=vec2(d.x*pose.y-d.z*pose.x,d.y*pose.w-z*pose.z);
+ gl_Position=vec4(xy*scale,f*1.002-.07007,f);
+}</script>
+<script type="x-shader/x-fragment" id="fshader">#version 300 es
+precision highp float;
+in vec3 P;
+in vec3 N;
+flat in vec4 K;
+out vec4 pixel;
+uniform vec3 eye;
+uniform vec2 size;
+uniform float mirror;
+uniform sampler2D bounce;
+
+float sat(float s){return clamp(s,0.,1.);}
+float hash(vec2 p){
+ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ q+=dot(q,q.yzx+33.33);
+ return fract((q.x+q.y)*q.z);
+}
+float grain(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float aabox(vec2 q,vec2 halfSize){vec2 d=abs(q)-halfSize;return length(max(d,vec2(0)))+min(max(d.x,d.y),0.);}
+float occ(float v,float k){return 1./(1.+k*v*v);}
+float seam(float s){float a=abs(fract(s+.5)-.5);return 1.-smoothstep(0.,max(.002,fwidth(s)*.75),a);}
+float knot(vec2 uv,vec2 axis){
+ vec2 p=(uv-axis)*vec2(1.2,.69);
+ float q=length(p);
+ return (.247+.04*cos(q*555.))*occ(q,2150.);
+}
+vec3 wood(vec3 p,vec3 n){
+ vec2 q=p.xz+vec2(3.,17.)*floor(p.y*1.5+.2);
+ float phase=grain(q*vec2(5.,.93));
+ q.x+=.015*sin(q.y*5.)+.05*phase;
+ float fiber=grain(q*vec2(296.,7.));
+ float lumber=grain(q*vec2(31.,2.));
+ float swirls=sin((q.x+phase*.04)*361.+lumber*1.2);
+ vec2 uv=vec2(abs(p.x)-.68,mod(p.z-1.,2.08));
+ float knots=knot(uv,vec2(.41,.36))+knot(uv,vec2(.18,1.36))+knot(uv,vec2(.68,1.74));
+ float d=.013*swirls+.028*(fiber-.5)+.095*(lumber-.42)+.052*phase-knots;
+ d-=.055*seam(uv.x/.217);
+ return vec3(d,d*.92,d*.74);
+}
+// Soft occlusion from parallel rails, nearby walls, rack footprints and individual shoes.
+float bedField(vec2 p){
+ float right=aabox(p-vec2(1.143,3.04),vec2(.47,2.06));
+ float left=aabox(p-vec2(-1.143,4.08),vec2(.47,1.018));
+ return min(left,right);
+}
+float legShade(vec2 p){
+ float x=abs(p.x);
+ float dx=min(abs(x-.687),abs(x-1.582));
+ float dz=min(min(abs(p.y-3.08),abs(p.y-5.08)),p.x>0.?min(abs(p.y-1.),abs(p.y-3.)):10.);
+ return .47*occ(length(vec2(dx,dz)),1070.)+.10*occ(length(vec2(dx,dz)),83.);
+}
+vec3 beyond(vec3 ray){
+ // Diffuse suggestion of the warm colours beyond the window, no exterior route.
+ vec2 p=vec2(P.x*1.123-.21,P.y*1.19+.61);
+ vec2 v=fract((p+vec2(.3,.70))/vec2(2.13,2.23));
+ float rail=1.-smoothstep(.114,.153,abs(v.y-.21));
+ vec3 pale=mix(vec3(.997,.918,.843),vec3(.974,.651,.523),rail*.81);
+ float glass=1.-smoothstep(.221,.244,max(abs(v.x-.48),abs(v.y-.585)*.99));
+ pale=mix(pale,vec3(.65,.691,.778),.86*glass);
+ float sash=(1.-smoothstep(.006,.024,abs(v.x-.48)))+.72*(1.-smoothstep(.004,.016,abs(v.y-.705)));
+ float fence=(1.-smoothstep(.475,.495,v.y))*(.5+.5*cos(118.*v.x));
+ pale+=glass*vec3(.135*sash+.18*fence-.048+.016*sin(floor(p.y*2.)));
+ pale+=vec3(.14,.145,.144)*(1.-smoothstep(.009,.018,abs(v.y-.486)))*glass;
+ pale-=vec3(.072,.066,.052)*(1.-smoothstep(.028,.074,abs(v.y-.341)));
+ pale=mix(pale,vec3(.984,.971,.922),1.-smoothstep(.08,.125,abs(v.x-.08)));
+ pale=mix(pale,vec3(.864,.934,1.),smoothstep(2.5,6.8,P.y));
+ return mix(pale,vec3(.983,.971,.969),.115);
+}
+void main(){
+ vec3 E=vec3(eye.x,eye.y*mirror,eye.z);
+ vec3 V=normalize(E-P),n=normalize(N),color=K.rgb;
+ int id=int(K.w+.5);
+ if(id==8){pixel=vec4(beyond(-V),1);return;}
+ if(id==5){
+   float f=pow(1.-abs(dot(n,V)),3.);
+   pixel=vec4(vec3(.77,.849,.891)+.057*P.y,.14+.37*f);return;
+ }
+ if(id==6){pixel=vec4(color,1);return;}
+ float side=max(0.,1.64-abs(P.x)),back=abs(5.52-P.z);
+ float z=sat((P.z+.5)/6.);
+ float byWall=occ(side,28.);
+ float locker=aabox(P.xz-vec2(-1.344,2.06),vec2(.292,.867));
+ float bed=bedField(P.xz);
+ vec3 L=normalize(vec3(-P.x*.68,2.075-P.y,6.33-P.z));
+ float diffuse=sat(dot(n,L)),hemi=n.y*.5+.5;
+ float light=.696+.094*z+.120*diffuse+.056*hemi+.046*smoothstep(3.3,5.45,P.z);
+ float ao=1.;
+ vec3 tint=mix(vec3(1.028,.992,.969),vec3(.953,.986,1.04),z*.56+.05);
+ if(id==4){
+   vec2 q=P.xz;
+   float grout=max(seam((q.x+.30)/.60),seam((q.y-.07)/.60));
+   float tile=hash(floor((q+vec2(.30,-.07))/.60));
+   float cloudy=grain(q*vec2(8.,5.))-.5;
+   color=vec3(.833,.84,.862)+.022*cloudy+.023*(tile-.5)-.067*grout;
+   float ambient=(.9+.143*z);
+   float shade=.335*(1.-smoothstep(-.32,.31,bed))+.195*occ(max(0.,bed),12.);
+   shade+=legShade(q)+.19*occ(side,64.)+.24*occ(max(0.,locker),18.)+.11*occ(back,34.);
+   vec3 base=color*ambient*(1.-min(.77,shade));
+   vec2 uv=gl_FragCoord.xy/size;
+   vec2 ripple=(vec2(grain(q*vec2(46.,8.)),grain(q*vec2(51.,12.)))-.5)*.0017;
+   float level=.77+.54*sat((P.z-eye.z)*.25)+.31*cloudy;
+   vec3 reflected=textureLod(bounce,uv+ripple,level).rgb;
+   float fres=pow(1.-sat(V.y),3.);
+   float windowPatch=smoothstep(.71,.947,dot(reflected,vec3(.26,.6,.14)));
+   vec3 finish=mix(base,reflected,(.198+.48*fres+.307*windowPatch)*(1.-.54*grout));
+   float ray=1.-smoothstep(.48,1.15,abs(P.x-.03));
+   finish+=vec3(.048,.05,.067)*ray*smoothstep(.35,4.,P.z);
+   pixel=vec4(finish,1);return;
+ }
+ if(id==0){
+   float b=abs(n.z)>.5?1.:0.;
+   light=.814+.104*z+.06*diffuse+.066*smoothstep(.02,1.7,P.y)-.04*b;
+   light+=.078*occ(P.z-4.91,1.8)*abs(n.x);
+   float crease=(1.-abs(n.x))*occ(side,26.)+abs(n.x)*(occ(back,25.)+occ(P.z+.52,21.));
+   ao-=.125*crease+.102*occ(3.28-P.y,34.)+.214*occ(P.y,18.);
+   float nearBunks=1.-smoothstep(-.02,.32,bed);
+   float berth=.28*occ(P.y-.418,17.)+.26*occ(P.y-1.377,22.)+.089*occ(P.y-.92,2.);
+   ao-=nearBunks*berth;
+   ao-=.188*occ(max(0.,locker),14.)*(1.-smoothstep(2.12,2.76,P.y));
+   ao-=.139*b*occ(aabox(P.xy-vec2(-.045,2.75),vec2(.416,.136)),92.)*z;
+   color+=vec3((grain(P.xy*134.+P.z*95.)-.5)*.008);
+   color+=vec3(.10,.006,.005)*exp(-max(0.,locker)*2.5)*sat(2.67-P.y);
+ }else{
+   ao-=.16*occ(side,36.)+.139*occ(P.y,19.);
+   ao-=.115*occ(P.y-1.345,84.)+.09*occ(P.y-.39,100.);
+   if(P.z>5.15)ao+=.056;
+   ao-=.125*(1.-smoothstep(1.05,1.44,P.y))*(1.-smoothstep(-.22,.24,bed));
+   ao-=.106*occ(back,90.);
+ }
+ if(id==2){
+  color+=wood(P,n);
+  ao+=.107;light+=.092;
+  ao-=.165*occ(abs(P.x)-1.59,74.);
+  ao-=.094*occ(abs(P.x)-.70,246.)*occ(mod(P.z-1.09+.252,.26)-.13,336.);
+  ao-=.125*occ(abs(P.x)-.69,615.)+.12*occ(abs(P.x)-1.56,820.);
+ }
+ vec3 spec=vec3(0.);
+ if(id==1||id==3){
+   vec3 r=reflect(-V,n);
+   float glint=pow(sat(dot(normalize(V+L),n)),14.);
+   float rim=pow(1.-abs(dot(V,n)),3.);
+   if(id==1){
+    light+=.084*hemi;
+    spec=vec3(.92,.93,.96)*(.27*glint+.15*rim+.14*pow(sat(r.z),4.));
+    color*=.88+.14*abs(n.y);
+   }else{
+    light+=.098;
+    spec=vec3(.255,.212,.226)*(.52*rim+.6*glint+pow(sat(r.z),8.)*.36);
+    color*=.96+.052*grain(P.zy*2.);
+    float q=(P.y-.25)*1.9+.052*sin(P.z*7.);
+    spec+=vec3(.071,.054,.069)*(1.-smoothstep(.25,.81,abs(q-3.09)))*sat(r.z+.17);
+    ao-=.046*occ(abs(P.y-1.221),153.);
+   }
+ }
+ if(P.z>5.83){light=1.16;ao=1.;}
+ pixel=vec4(min(color*light*tint*max(.29,ao)+spec,vec3(.99)),1.);
+}</script>
+<script>
+'use strict';
+try{
+// Local coordinates: x across the passage, y up, +z from the entrance to the light.
+// All dimensions estimated. No links to exterior navigation or any particular room.
+const room={half:1.64,ceiling:3.28,rear:-.52,window:5.52,eye:1.38};
+const beds=[[-1,3.08],[1,1.00],[1,3.08]];
+const solids=[],mesh=[],panes=[],tiles=[];
+let target=mesh;
+const C={plaster:0,steel:1,board:2,enamel:3,floor:4,glass:5,light:6,plain:7,distant:8};
+const cos=Math.cos,sin=Math.sin,pi=Math.PI;
+function face(a,b,c,d,n,col,m){
+ const v=col|0,k=[...n,((v>>16)&255)/255,((v>>8)&255)/255,(v&255)/255,m];
+ for(const p of [a,b,c,a,c,d])target.push(...p,...k)
+}
+function box(x,y,z,w,h,d,col,m=C.plain,ang=0){
+ const u=cos(ang),v=sin(ang),P=(a,b,c)=>[x+(u*w*a+v*d*c)*.5,y+h*b*.5,z+(-v*w*a+u*d*c)*.5];
+ for(const t of [-1,1]){
+  face(P(-1,-1,t),P(1,-1,t),P(1,1,t),P(-1,1,t),[v*t,0,u*t],col,m);
+  face(P(t,-1,-1),P(t,1,-1),P(t,1,1),P(t,-1,1),[u*t,0,-v*t],col,m);
+  face(P(-1,t,-1),P(1,t,-1),P(1,t,1),P(-1,t,1),[0,t,0],col,m)
+ }
+}
+const unit=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},cross=([x,y,z],[i,j,k])=>[y*k-z*j,z*i-x*k,x*j-y*i];
+function tube(a,b,r,col,n=9,m=C.steel){
+ const dir=unit(b.map((x,i)=>x-a[i])),s=unit(cross(dir,Math.abs(dir[1])<.95?[0,1,0]:[0,0,1])),t=cross(dir,s);
+ const N=u=>s.map((x,i)=>x*cos(u)+t[i]*sin(u)),P=(p,u)=>p.map((x,i)=>x+r*N(u)[i]);
+ for(let k=0;k<n;k++){const left=k*2*pi/n,right=(k+1)*2*pi/n;
+   face(P(a,left),P(a,right),P(b,right),P(b,left),N((left+right)/2),col,m)}
+}
+function pipe(pts,r,col,n,m){for(let i=1;i<pts.length;i++)tube(pts[i-1],pts[i],r,col,n,m)}
+function obstacle(id,x0,x1,z0,z1){solids.push({id,x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1)})}
+const iron=0x817e7e,rail=0x999692,dull=0x797578,ivory=0xe6e5df,trim=0xdadcd8,rubber=0x353433;
+function bunk(sign,start){
+ const x=sign*1.135,aisle=sign*.687,wall=sign*1.582,z=start+1;
+ const beam=(...p)=>box(...p,iron,C.steel);
+ obstacle('bunk',sign*.633,sign*1.618,start-.03,start+2.03);
+ // Corner uprights with rubber shoes, stop caps and through bolts.
+ for(const a of [aisle,wall])for(const t of [start,start+2]){
+   beam(a,.95,t,.037,1.864,.039);box(a,.034,t,.042,.068,.043,rubber);
+   box(a,1.89,t,.038,.017,.041,0x605e58);
+   if(a===aisle)for(const y of [.407,1.37])box(a-sign*.022,y,t,.009,.012,.012,0x59574f,C.steel);
+ }
+ for(const y of [.425,1.407]){
+   for(const a of [aisle,wall])beam(a,y-.027,z,.034,.068,2);
+   for(const t of [start,start+2])beam(x,y-.027,t,.895,.068,.035);
+   for(const t of [-.65,0,.65])box(x,y-.042,z+t,.86,.025,.027,dull,C.steel);
+   box(x,y+.006,z,.865,.024,1.965,0xe6d9c3,C.board);
+   for(const t of [start,start+2]){
+     const top=y+.465;
+     box(x,top,t,.91,.027,.032,rail,C.steel);
+     for(const offset of [-.221,.025,.25])box(x+offset,y+.226,t,.018,.456,.021,iron,C.steel)
+   }
+ }
+ // Upper aisle safety guard, with rounded returns on the top outside corners.
+ const guard=aisle-sign*.004,g0=start+.056,g1=start+1.42;
+ const points=[[guard,1.41,g0],[guard,1.835,g0]];
+ for(let i=1;i<=5;i++){const a=i*pi/10;points.push([guard,1.835+.054*sin(a),g0+.054-.054*cos(a)])}
+ points.push([guard,1.889,g1-.054]);
+ for(let i=1;i<=5;i++){const a=i*pi/10;points.push([guard,1.835+.054*cos(a),g1-.054+.054*sin(a)])}
+ points.push([guard,1.41,g1]);pipe(points,.016,rail,9);
+ for(const k of [.35,.61,.87,1.13])box(guard,1.65,start+k,.019,.468,.021,iron,C.steel);
+ box(wall,1.813,z,.024,.022,1.99,iron,C.steel);
+ for(const k of [-.58,0,.58])box(wall,1.61,z+k,.018,.404,.018,rail,C.steel);
+ // A ladder at the window end. Ventilated shoe rack underneath.
+ const lad=sign*.653;
+ for(const v of [1.51,1.961]){
+   box(lad,.779,start+v,.032,1.43,.029,iron,C.steel);
+   box(lad,.067,start+v,.036,.058,.034,rubber)
+ }
+ for(let i=0;i<5;i++){const h=.245+.258*i;box(lad,h,start+1.733,.033,.026,.451,rail,C.steel);box(lad,h+.014,start+1.733,.022,.004,.39,dull,C.steel)}
+ for(const t of [start+.09,z,start+1.91])box(sign*1.124,.126,t,.835,.026,.021,dull,C.steel);
+ for(let j=0;j<6;j++)box(sign*(.745+.141*j),.149,z,.016,.017,1.846,rail,C.steel)
+}
+function cabinet(){
+ // Model only the closed fronts. No labels, keys, locks, clothing or personal effects.
+ obstacle('cabinet',-1.635,-1.015,1.178,2.941);
+ box(-1.366,1.198,2.06,.532,2.312,1.735,0x8d8078,C.steel);
+ box(-1.348,.055,2.06,.49,.11,1.675,0x655c57,C.steel);
+ for(const t of [1.194,2.926])box(-1.366,1.192,t,.543,2.333,.028,0x743039,C.enamel);
+ for(let j=0;j<3;j++){
+   const z=1.49+j*.57;
+   for(let k=0;k<2;k++){
+     const y=.665+k*1.111;
+     box(-1.081,y,z,.044,1.087,.555,0x953541,C.enamel);
+     box(-1.058,y-.012,z-.198,.008,.188,.029,0x403e39,C.steel);
+     const handle=[[-1.056,y-.091,z-.198],[-1.024,y-.078,z-.198],[-1.024,y+.071,z-.198],[-1.056,y+.085,z-.198]];
+     pipe(handle,.008,0xc5c4b8,8);
+     for(let line=0;line<5;line++)for(const f of [-.03,.03]){
+       const h=y-.41+line*.034;
+       box(-1.0586,h,z+.146+f,.003,.011,.045,0x471c23);
+       box(-1.055,h+.008,z+.146+f,.009,.0054,.051,0xb74a50,C.enamel)
+     }
+     for(const h of [-.33,.33])box(-1.058,y+h,z+.269,.013,.074,.009,0xaba696,C.steel)
+   }
+ }
+ for(let j=0;j<4;j++)box(-1.067,1.219,1.205+j*.57,.015,2.25,.012,0xd0c7b8,C.steel);
+ for(const y of [.095,1.222,2.346])box(-1.071,y,2.06,.03,.032,1.746,0xcac6b8,C.steel)
+}
+function envelope(){
+ const h=room.ceiling,z=room.window,w=room.half;
+ for(const t of [-1,1]){
+   box(t*(w+.05),h*.5,2.5,.1,h,6.26,0xf8f3ef,C.plaster);
+   box(t*(w-.008),.046,2.5,.016,.092,6.05,0x39373b);
+   // The entry is a neutral end to the cutaway. No guessed hallway.
+   box(t*1.075,h*.5,-.575,1.13,h,.11,0xf0ede8,C.plaster);
+   box(t*.527,1.13,-.497,.066,2.26,.083,trim);
+   box(t*1.085,.046,-.505,1.12,.092,.03,0x39373b);
+   for(const zz of [1.21,3.27,4.98]){
+    box(t*1.634,1.083,zz,.018,.087,.084,trim);
+    for(const dz of [-.014,.014])box(t*1.623,1.08,zz+dz,.005,.012,.004,0x796f66)
+   }
+ }
+ box(0,2.76,-.575,1.04,1.04,.11,0xf0ede8,C.plaster);
+ box(0,2.248,-.497,1.105,.065,.083,trim);
+ box(0,1.12,-.552,1.021,2.24,.055,0xd6d6d1,C.plaster);
+ box(0,h+.04,2.52,3.38,.08,6.25,0xf6f3ee,C.plaster);
+ for(const t of [-1,1]){
+   box(t*1.395,h*.5,z+.048,.49,h,.096,0xf5f3ef,C.plaster);
+   box(t*.795,.41,z+.048,.73,.82,.096,0xf1efea,C.plaster);
+   box(t*1.04,.045,z-.013,1.2,.09,.026,0x332e33);
+ }
+ box(0,2.785,z+.048,2.31,.99,.096,0xf6f4ee,C.plaster);
+ // Tile field ends at the sill. The bright strip beyond the sill is inaccessible.
+ target=tiles;face([-1.65,0,-.55],[-1.65,0,5.58],[1.65,0,5.58],[1.65,0,-.55],[0,1,0],0xe1e0dd,C.floor);target=mesh;
+ box(0,-.06,6.048,2.34,.112,1.10,0xeee5e3,C.light);
+ box(0,.017,5.574,.9,.034,.178,0xccc5ba,C.steel)
+}
+function windowEnd(){
+ const z=5.565;
+ const glass=(x,y,z,w,h,a=0)=>{target=panes;box(x,y,z,w,h,.002,0xc1d7e0,C.glass,a);target=mesh};
+ for(const x of [-1.125,-.453,.453,1.125]){
+   const inner=Math.abs(x)<1;box(x,inner?1.165:1.56,z,.055,inner?2.33:1.56,.102,trim)
+ }
+ for(const y of [1.992,2.286])box(0,y,z,2.3,.054,.107,trim);
+ for(const [x,w] of [[-.789,.613],[0,.846],[.789,.613]]){
+   for(const j of [-1,1]){
+     box(x+j*(w*.5-.006),2.139,z+.023,.012,.244,.016,0x777676,C.steel);
+     box(x,2.139+j*.113,z+.023,w,.012,.016,0x777676,C.steel)
+   }
+   glass(x,2.139,z+.028,w,.221);
+ }
+ for(const side of [-1,1]){
+   const mid=side*.789;
+   for(const t of [-1,1]){
+    box(mid+t*.287,1.396,z-.015,.039,1.116,.063,ivory);
+    box(mid,1.396+t*.549,z-.015,.616,.043,.066,ivory)
+   }
+   glass(mid,1.397,z+.019,.552,1.075);
+   box(mid,.826,z-.043,.728,.043,.175,0xd2d0cb);
+   box(mid-side*.282,1.349,z-.054,.018,.115,.024,0x7f7f79,C.steel);
+   box(mid,.456,5.385,.55,.54,.116,0xb0b4b3);
+   for(let k=-7;k<=7;k++)box(mid+k*.035,.456,5.317,.028,.527,.034,0xe6e5de);
+   for(const y of [.186,.727])box(mid,y,5.376,.56,.016,.148,0xe6e7e4);
+   // Slim supply / return pipes in the window corners.
+   for(const x of [1.43,1.565])tube([side*x,0,5.405],[side*x,3.275,5.405],.021,0xd1ceca,8,C.plain);
+   for(const y of [.218,.657]){
+      tube([side*1.005,y,5.397],[side*1.555,y,5.397],.016,0xc6c5c0,8,C.plain);
+      box(side*1.154,y,5.396,.052,.05,.047,0xb2b5b4,C.steel)
+   }
+ }
+ // A glass door, seen open obliquely. Hold the boundary inside the original sill.
+ const a=1.246,x=.419,z0=5.553;
+ function leaf(u,y,w,h,col){
+   box(x-u*cos(a),y,z0+u*sin(a),w,h,.056,col,C.plain,a)
+ }
+ for(const u of [.027,.792])leaf(u,.999,.054,1.94,ivory);
+ for(const t of [.069,1.937])leaf(.41,t,.812,.078,trim);
+ glass(x-.41*cos(a),1.006,z0+.41*sin(a),.715,1.804,a);
+ leaf(.761,.974,.041,.178,0x8d8880);
+ leaf(.704,.987,.171,.024,0x787a7b);
+ for(const u of [.062,.755])box(x-u*cos(a)-.003,1.003,z0+u*sin(a),.011,1.807,.032,0x6e7171,C.plain,a);
+ // Short stretch of visible railing and anonymous bands of colour across the courtyard.
+ for(let k=-10;k<=10;k++)box(k*.147,.612,6.52,.014,1.052,.014,0x403f49);
+ for(const y of [.094,.20,1.135])box(0,y,6.52,3.34,.031,.032,0x43444e);
+ box(0,-.018,6.522,3.3,.182,.126,0x986957);
+ box(0,3,11.5,52,44,.1,0xf4eee2,C.distant);
+ for(const k of [-1,1])box(k*1.322,1.27,6.13,.18,3.1,.96,0xd8ccc4,C.light);
+ const acx=-.043,acy=2.781;
+ box(acx,acy,5.408,.86,.302,.217,0xf7f6ef);
+ box(acx,acy+.012,5.287,.838,.244,.045,0xfafaf4);
+ box(acx,acy-.106,5.278,.758,.053,.017,0x858589,C.steel);
+ box(acx,acy-.078,5.263,.787,.007,.016,0xc8c5c3);
+ box(acx,acy-.061,5.264,.782,.026,.012,0xe1e1df);
+ for(const u of [-1,1])box(acx+u*.405,acy-.01,5.278,.019,.203,.028,0xe5e6e4);
+ for(let k=0;k<3;k++)box(acx,acy-.135+k*.013,5.271,.735,.005,.036,0xe6e6dd);
+ box(-.391,2.862,5.262,.049,.024,.005,0xb7cdcb);
+ box(-.391,2.876,5.26,.05,.008,.004,0x8597aa);
+ pipe([[.342,2.673,5.422],[.506,2.618,5.458],[.71,2.515,5.456],[.884,2.476,5.452],[1.069,2.454,5.448],[1.073,2.452,5.521]],.027,0x969594,10,C.plain);
+ pipe([[-.45,2.699,5.389],[-.478,2.574,5.435],[-.457,1.986,5.476]],.0045,0x68615a,6);
+ box(0,2.386,5.448,2.709,.021,.029,0xe5e2da);
+ for(const t of [-1,0,1])box(t*1.305,2.375,5.471,.041,.044,.087,0xd1cecb)
+}
+envelope();cabinet();for(const pair of beds)bunk(...pair);windowEnd();
+const canvas=document.getElementById('room');
+const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
+if(!gl)throw new Error('请在支持 WebGL 2 的浏览器中打开');
+function shader(type,name){
+ const s=gl.createShader(type);
+ gl.shaderSource(s,document.getElementById(name).textContent);
+ gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+ return s
+}
+const program=gl.createProgram();
+gl.attachShader(program,shader(gl.VERTEX_SHADER,'vshader'));
+gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'fshader'));
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const uniforms=Object.fromEntries(['eye','pose','scale','mirror','size','bounce'].map(k=>[k,gl.getUniformLocation(program,k)]));
+const geometry=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,geometry);
+const count=mesh.length/10,glassCount=panes.length/10;
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh.concat(panes,tiles)),gl.STATIC_DRAW);
+for(let k=0;k<3;k++){
+ gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,k<2?3:4,gl.FLOAT,false,40,k*12)
+}
+mesh.length=panes.length=tiles.length=0;
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+gl.clearColor(.92,.939,.956,1);
+const rt=gl.createFramebuffer(),depth=gl.createRenderbuffer(),mirrorTexture=gl.createTexture();
+function filtered(t){
+ gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ for(const dir of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,dir,gl.CLAMP_TO_EDGE)
+}
+filtered(mirrorTexture);
+const neutral=gl.createTexture();filtered(neutral);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([211,215,216,255]));
+let w=0,h=0,bw=0,bh=0,fov=0,scale=1,frames=0;
+function resize(){
+ const W=canvas.clientWidth,H=canvas.clientHeight;
+ if(!W||!H)return;
+ const ratio=Math.min(devicePixelRatio||1,1.85,Math.sqrt(1540000/(W*H)));
+ canvas.width=w=Math.floor(W*ratio);canvas.height=h=Math.floor(H*ratio);
+ bw=Math.max(1,w>>1);bh=Math.max(1,h>>1);
+ gl.bindTexture(gl.TEXTURE_2D,mirrorTexture);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,bw,bh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,rt);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mirrorTexture,0);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,bw,bh);
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('无法创建倒影缓冲');
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const aspect=w/h;
+ // Preserve readable horizontal coverage on tall phones, without an extreme vertical lens.
+ fov=Math.max(47,Math.min(99,Math.atan(.661/Math.min(1.55,aspect))*360/pi));
+ scale=1/Math.tan(fov*pi/360)
+}
+function pass(sign){
+ gl.uniform1f(uniforms.mirror,sign);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.drawArrays(gl.TRIANGLES,0,count);
+ if(sign>0)gl.drawArrays(gl.TRIANGLES,count+glassCount,6);
+ gl.enable(gl.BLEND);gl.depthMask(false);
+ gl.drawArrays(gl.TRIANGLES,count,glassCount);
+ gl.depthMask(true);gl.disable(gl.BLEND)
+}
+function render(){
+ if(!w||!h)return;
+ gl.uniform3f(uniforms.eye,cam.x,room.eye,cam.z);
+ gl.uniform4f(uniforms.pose,sin(cam.yaw),cos(cam.yaw),sin(cam.pitch),cos(cam.pitch));
+ gl.uniform2f(uniforms.scale,scale*h/w,scale);
+ gl.uniform2f(uniforms.size,w,h);gl.uniform1i(uniforms.bounce,0);
+ // The floor sees the same geometry from below the plane, in a half-resolution buffer.
+ gl.bindFramebuffer(gl.FRAMEBUFFER,rt);
+ gl.bindTexture(gl.TEXTURE_2D,neutral);gl.viewport(0,0,bw,bh);pass(-1);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.bindTexture(gl.TEXTURE_2D,mirrorTexture);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.viewport(0,0,w,h);pass(1);
+ frames++
+}
+const by=id=>document.getElementById(id),pad=by('pad'),stick=pad.querySelector('i'),walk=by('walk'),guide=by('guide');
+const start={x:0,z:0,yaw:0,pitch:-.087},cam={...start},radius=.19;
+const keyset=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),wrap=a=>Math.atan2(sin(a),cos(a));
+const inside=parent!==window;
+let ready=false,closed=false,auto=null,turning=null,task=0,last=0,noticeTimer,look=null,joy=null;
+const canMove=(x,z)=>{
+ if(!Number.isFinite(x+z)||Math.abs(x)>room.half-radius-.016||z<room.rear+radius+.065||z>5.30-radius)return false;
+ for(const s of solids){
+  let dx=clamp(x,s.x0,s.x1)-x,dz=clamp(z,s.z0,s.z1)-z;
+  if(dx*dx+dz*dz<radius*radius)return false
+ }
+ return true
+};
+function move(dx,dz){
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.026));
+ for(let i=0;i<steps;i++){
+  const x=cam.x+dx/steps,z=cam.z+dz/steps;
+  if(canMove(x,cam.z))cam.x=x;
+  if(canMove(cam.x,z))cam.z=z
+ }
+}
+function dock(){
+ const back=cam.z>2.47;
+ const label=auto?'停下':back?'回到门口':'走到窗边';
+ const text=walk.querySelector('span');
+ if(text.textContent!==label){
+  text.textContent=label;
+  by('arrow').setAttribute('d',auto?'M8 5v14M16 5v14':back?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7')
+ }
+}
+function inform(s){
+ const note=by('notice');clearTimeout(noticeTimer);note.hidden=!s;
+ if(s){note.textContent=s;noticeTimer=setTimeout(()=>note.hidden=true,1550)}
+}
+function interrupt(){
+ auto=turning=null;dock();inform('')
+}
+function clear(){
+ keyset.clear();joy=look=null;stick.style.transform='';interrupt();last=0
+}
+function request(){
+ if(!task&&!closed&&!document.hidden)task=requestAnimationFrame(tick)
+}
+function tick(t){
+ task=0;
+ if(closed||document.hidden)return;
+ const dt=last?Math.min(.075,Math.max(0,(t-last)/1000)):1/60;
+ last=t;
+ const down=(k,k2)=>+(keyset.has(k)||keyset.has(k2));
+ if(turning){
+  const a=Math.min(1,(t-turning.time)/turning.duration),s=a*a*(3-2*a);
+  cam.yaw=wrap(turning.yaw+turning.delta*s);
+  cam.pitch=turning.pitch+(-.087-turning.pitch)*s;
+  if(a>=1)turning=null
+ }else if(auto){
+  const dx=-cam.x,dz=auto.z-cam.z,small=Math.abs(dx)<.004;
+  const vel=Math.min(1.46,Math.max(.26,Math.hypot(dx,dz)*3.8))*dt;
+  // Rejoin the clear middle strip before travelling along it.
+  move(clamp(dx,-vel,vel),small?clamp(dz,-vel,vel):0);
+  if(Math.abs(auto.z-cam.z)<.001&&Math.abs(cam.x)<.001){
+   const atWindow=!!auto.z;auto=null;
+   if(!atWindow)aim(wrap(-cam.yaw));
+   inform(atWindow?'已到窗边，可回头看床架和红柜':'已回到门口')
+  }
+ }else{
+  const sy=sin(cam.yaw),cy=cos(cam.yaw);
+  const side=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+(joy?.x||0);
+  const fwd=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+(joy?.z||0);
+  const distance=1.49*dt/Math.max(1,Math.hypot(side,fwd));
+  if(fwd||side)move((side*cy+fwd*sy)*distance,(fwd*cy-side*sy)*distance);
+  cam.yaw=wrap(cam.yaw+(down('KeyE')-down('KeyQ'))*1.85*dt)
+ }
+ dock();render();
+ if(auto||turning||keyset.size||(joy&&(joy.x||joy.z)))request();else last=0
+}
+function aim(delta){
+ if(reduce.matches||Math.abs(delta)+Math.abs(cam.pitch+.087)<.002){
+  cam.yaw=wrap(cam.yaw+delta);cam.pitch=-.087
+ }else turning={yaw:cam.yaw,pitch:cam.pitch,delta,time:performance.now(),duration:230+106*Math.abs(delta)};
+ request()
+}
+function reset(){clear();Object.assign(cam,start);dock();request()}
+function exit(){
+ if(closed)return;
+ clear();closed=true;
+ if(guide.open)guide.close();
+ if(inside)parent.postMessage({type:'campus:W05:exit',version:1},'*');
+ by('end').hidden=false;
+ for(const el of [canvas,by('brand'),by('actions'),pad,by('dock')])el.inert=true;
+ by('enter').focus()
+}
+function blocked(){return closed||guide.open||!ready}
+by('enter').onclick=()=>{
+ closed=false;by('end').hidden=true;
+ for(const el of [canvas,by('brand'),by('actions'),pad,by('dock')])el.inert=false;
+ canvas.focus();reset()
+};
+if(inside){
+ by('exit').setAttribute('aria-label','返回校园');by('exit').title='返回校园 (Esc)';
+ by('exit').querySelector('span').textContent='返回校园'
+}
+by('brand').onclick=()=>{clear();guide.showModal()};
+by('reset').onclick=reset;by('exit').onclick=exit;
+by('turn').onclick=()=>{clear();aim(pi)};
+walk.onclick=()=>{
+ const stop=!!auto;clear();if(stop)return;
+ const back=cam.z>2.47;auto={z:back?0:4.14};
+ dock();aim(wrap((back?pi:0)-cam.yaw))
+};
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();if(e.repeat)return;
+  if(guide.open){guide.close();return}exit();return}
+ if(blocked()||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='KeyR'){if(!e.repeat)reset();return}
+ if(!['KeyW','KeyS','KeyA','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;
+ e.preventDefault();if(e.repeat)return;
+ interrupt();keyset.add(e.code);request()
+});
+window.addEventListener('keyup',e=>keyset.delete(e.code));
+canvas.onpointerdown=e=>{
+ if(blocked()||look||e.button!==0)return;
+ e.preventDefault();interrupt();canvas.focus({preventScroll:true});
+ canvas.setPointerCapture(e.pointerId);look={id:e.pointerId,x:e.clientX,y:e.clientY}
+};
+canvas.onpointermove=e=>{
+ if(look?.id!==e.pointerId)return;
+ const s=Math.min(.008,2.8/Math.max(420,canvas.clientWidth));
+ cam.yaw=wrap(cam.yaw+(e.clientX-look.x)*s);
+ cam.pitch=clamp(cam.pitch-(e.clientY-look.y)*s,-1.32,1.22);
+ look.x=e.clientX;look.y=e.clientY;request()
+};
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(look?.id===e.pointerId)look=null};
+function steer(e){
+ if(joy?.id!==e.pointerId)return;
+ const r=pad.getBoundingClientRect(),d=r.width*.295;
+ const dx=(e.clientX-r.left-r.width/2)/d,dz=(r.top+r.height/2-e.clientY)/d;
+ const n=Math.hypot(dx,dz),s=clamp((n-.109)/.891,0,1)/Math.max(.0001,n);
+ joy.x=dx*s;joy.z=dz*s;
+ stick.style.transform='translate('+joy.x*d+'px,'+(-joy.z)*d+'px)';request()
+}
+pad.onpointerdown=e=>{
+ if(blocked()||joy||e.button!==0)return;
+ e.preventDefault();interrupt();pad.setPointerCapture(e.pointerId);joy={id:e.pointerId,x:0,z:0};steer(e)
+};
+pad.onpointermove=steer;
+pad.onpointerup=pad.onlostpointercapture=pad.onpointercancel=e=>{
+ if(joy?.id===e.pointerId){joy=null;stick.style.transform=''}
+};
+window.addEventListener('blur',clear);
+window.addEventListener('pagehide',clear);
+document.addEventListener('visibilitychange',()=>{clear();if(!document.hidden)request()});
+window.addEventListener('resize',()=>{clear();resize();request()});
+canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();clear();ready=false;by('load').hidden=false;
+ by('problem').textContent='三维画面已暂停，请重新打开样间。'
+});
+window.W05=Object.freeze({
+ snapshot:()=>({...cam,y:room.eye,frames,w,h,vertices:count+glassCount+6,auto:!!auto,turning:!!turning,ready,closed,keys:keyset.size,joy:!!joy,looking:!!look}),
+ canMove
+});
+resize();render();
+if(gl.getError()!==gl.NO_ERROR||!frames)throw Error('首帧不可用');
+requestAnimationFrame(()=>{
+ if(gl.isContextLost())return;
+ by('load').hidden=true;ready=true;
+ requestAnimationFrame(()=>{
+  if(inside&&!closed&&ready)parent.postMessage({type:'campus:W05:ready',version:1},'*')
+ })
+});
+}catch(error){
+ console.error(error);document.getElementById('problem').textContent='当前无法显示三维样间。请在支持 WebGL 2 的浏览器中重新打开。';
+}
+</script></body></html>
