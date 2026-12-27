@@ -1117,7 +1117,26 @@ function makeStroll(w,net){
       }
       return null
     };
-    prefix=ringEntry()||reconnect(a);if(!prefix)return null;
+    // At the outer rim, try stepping back onto verified paving before the fine grid.
+    const rimEntry=()=>{
+      const dx=a[0],dz=a[1]+70,r=Math.hypot(dx,dz);
+      if(r>32.5+1e-7||r<32.5-step/2)return null;
+      const axes=Math.abs(dx)>=Math.abs(dz)?[0,1]:[1,0];
+      for(const axis of axes){
+        const d=-Math.sign(axis?dz:dx)*step/8;
+        if(!d)continue;
+        const v=a.slice();v[axis]+=d;
+        if(!line(a,v)||!line(v,a))continue;
+        let clear=true;
+        for(let i=1;i<64;i++){
+          const q=a.slice();q[axis]+=d*i/64;
+          if(!w.landing(...q)){clear=false;break}
+        }
+        if(clear&&attach(v).length)return [v];
+      }
+      return null
+    };
+    prefix=ringEntry()||rimEntry()||reconnect(a);if(!prefix)return null;
     /*I03:/ring*/
     begin=attach(prefix.at(-1))
   }
