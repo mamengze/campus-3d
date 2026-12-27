@@ -2373,10 +2373,10 @@ function bindB24({T,scene,hud,lens,p,world,reduce,start,stopGuide,requestRender,
       late=null;e.stopImmediatePropagation();e.preventDefault();
     }
   },true);
-  function clear(){
+  function clear(keepGuide=false){
     thumb=null;/*B24:release*/
     b24.clear();/*B24:/release*/
-    stopGuide();const prev=[...pointers];pointers.clear();keys.clear();sx=sy=0;
+    if(!keepGuide)stopGuide();const prev=[...pointers];pointers.clear();keys.clear();sx=sy=0;
     knob.style.transform='';
     for(const [pid,{el}] of prev)if(el.hasPointerCapture(pid))el.releasePointerCapture(pid);
     for(const el of buttons)el.classList.remove('held');
@@ -2871,7 +2871,10 @@ function bindB24({T,scene,hud,lens,p,world,reduce,start,stopGuide,requestRender,
   window.addEventListener('blur',suspend);
   window.addEventListener('pagehide',suspend);
   document.addEventListener('visibilitychange',suspend);
-  window.addEventListener('resize',()=>{if(active){if(u07.active){u07.suspend();resize();return}if(dialog.open)cancel();clear();resize();info()}});
+  window.addEventListener('resize',()=>{if(active){if(u07.active){u07.suspend();resize();return}// Resize is not a loss of focus. Release held inputs, retaining only an existing walking route.
+    const keep=auto&&stage==='walk'&&!p.drive&&!document.hidden&&!dialog.open&&!locations.open&&!indoors();
+    clear(keep);resize();info();if(keep)start()
+  }});
 // U07 · virtual stand apron only. Preserve both seating wings and all roof/booth geometry.
 function mountU07(T,root){
  const ok=(v,k)=>{if(!v)throw Error('U07 '+k)};

@@ -7,7 +7,7 @@
   <link rel="icon" href="data:,">
 <script id="delivery22">
 if(location.hash==='#campus-ack22'&&location.protocol==='file:'){try{history.replaceState({...history.state,campusWelcome22:true},'',location.href.split('#')[0])}catch{}}
-globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>"./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")})({"wharf.html":"9089067c347714da","field.js":"6d5b0efb0db0c19a","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"c37761089b77ce8b","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140"});
+globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>"./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")})({"wharf.html":"e7ee5fca6b99586e","field.js":"9a333aefe51329b4","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"c37761089b77ce8b","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140"});
 (function delivery22(){
   /* A24:transport */
   const httpA24=/^https?:$/.test(location.protocol)&&!location.hash&&!location.search&&window.crypto?.subtle&&
@@ -2516,20 +2516,64 @@ header{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(var(--spa
   cancel(){this.serial++;this.abort?.()},warn(t){let el=$('#port-alert');el.textContent=t;el.hidden=false;clearTimeout(this.to);this.to=setTimeout(()=>el.hidden=true,3200)}};
 const hub=$('#hub24'),back24=$('#harbor-back'),bay=$('#bay24'),free=$('#free24'),hint24=hub.querySelector('p'),intro24=hint24.textContent;
 let state24='off',timer24,entered24=false;
+// Keep Back local to the current visit. Forward opens the level menu, never a live round.
+const visit43=Date.now()+'-'+Math.random().toString(36).slice(2);
+let stepping43=false,returning43=false;
+function layer43(){
+ const tag=history.state?.campusGame43;
+ return tag?.visit===visit43?tag.layer:''
+}
+function push43(layer){
+ if(stepping43||returning43||layer43()===layer)return;
+ try{history.pushState({...history.state,campusGame43:{visit:visit43,layer}},'')}catch{}
+}
+function back43(layer){
+ if(stepping43||returning43||layer43()!==layer)return;
+ returning43=true;
+ try{history.back()}catch{returning43=false}
+}
+addEventListener('popstate',()=>{
+ if(returning43){returning43=false;return}
+ const layer=layer43();
+ if(!layer&&state24==='off')return;
+ if(state24==='free'){
+  // A nested room manages its own history. Only consume a Back leaving the game menu.
+  if(layer||document.querySelector('#room11[open]'))return;
+  const child=document.querySelector('#v-places[open],#v-dialog[open],#u07[open]');
+  if(child){
+   push43('menu');
+   if(child.requestClose)child.requestClose();
+   else if(child.dispatchEvent(new Event('cancel',{cancelable:true})))child.close();
+   return
+  }
+  if(document.querySelector('dialog[open]:not(#d24)')){push43('menu');return}
+  if(document.body.classList.contains('in-field'))$('#v-quit')?.click();
+  play(free);push43('menu');return
+ }
+ if(state24==='off'&&(dialogOpen()||document.body.classList.contains('in-field')||document.body.dataset.space!=='gate'))return;
+ stepping43=true;
+ try{
+  if(layer==='menu')play(bay);
+  else if(layer==='bay'){if(!modal.open)play(bay);if(state24!=='bay')bay.click()}
+  else if(modal.open)modal.close()
+ }finally{stepping43=false}
+});
 function clear24(){
- stopBay24();
+ dropTap24();stopBay24();
  clearInterval(timer24);$('#wait24')?.remove();entered24=false;
  const title=document.querySelector('#d24 .d-home h2');
  if(title){title.textContent='全校漫游';$('#d24').setAttribute('aria-label','全校漫游')}
  state24='off'
 }
 function play(focus=bay,note=''){
+ if(state24==='bay')back43('bay');
  port.cancel();clear24();hint24.textContent=note||intro24;hint24.setAttribute('role','status');
  state24='menu';modal.querySelector('iframe')?.remove();modal.classList.add('hub24');
  hub.hidden=false;back24.textContent='‹ 返回正门';if(!modal.open)modal.showModal();focus.focus({preventScroll:true})
 }
 let stopBay24=()=>{};
 bay.onclick=()=>{
+ push43('bay');
  state24='bay';hub.hidden=true;modal.classList.remove('hub24');back24.textContent='‹ 返回游戏选择';
  const f=document.createElement('iframe'),status=document.createElement('p');
  f.title='雾湾闯关射击';f.src=globalThis.campusAsset38('wharf.html')+'#challenge';
@@ -2553,9 +2597,43 @@ bay.onclick=()=>{
  slow=setTimeout(()=>{if(active())status.textContent='雾湾仍在载入，可点左上角返回游戏选择。'},12000);
  modal.append(status,f);back24.focus({preventScroll:true})
 };
-back24.onclick=()=>state24==='bay'?play(bay):modal.close();
+// A secondary touch may complete without a click while the first finger drives the iframe.
+let bayTap24=null,secondary24=null;
+const dropTap24=()=>{bayTap24=null};
+function sameTap24(e){
+ const t=bayTap24;
+ if(!t||e.pointerId!==t.id)return false;
+ const b=back24.getBoundingClientRect();
+ return state24==='bay'&&modal.open&&t.frame?.isConnected&&t.frame===modal.querySelector('iframe')&&
+  e.timeStamp-t.time<=650&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<=12&&
+  e.clientX>=b.left&&e.clientX<b.right&&e.clientY>=b.top&&e.clientY<b.bottom
+}
+back24.addEventListener('pointerdown',e=>{
+ dropTap24();secondary24=null;
+ if(state24!=='bay'||e.pointerType!=='touch'||e.isPrimary||!modal.open)return;
+ secondary24=e.pointerId;
+ bayTap24={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,frame:modal.querySelector('iframe')}
+});
+back24.addEventListener('pointermove',e=>{
+ if(e.pointerId===bayTap24?.id&&!sameTap24(e))dropTap24()
+});
+back24.addEventListener('pointerup',e=>{
+ if(e.pointerId!==bayTap24?.id)return;
+ const valid=sameTap24(e);dropTap24();
+ if(valid){e.preventDefault();play(bay)}
+});
+for(const type of ['pointercancel','lostpointercapture'])back24.addEventListener(type,e=>{
+ if(e.pointerId===bayTap24?.id)dropTap24()
+});
+addEventListener('resize',dropTap24);
+addEventListener('blur',dropTap24);
+back24.onclick=e=>{
+ // A click for the same secondary pointer must never close the newly opened hub.
+ if(secondary24!==null&&e.pointerId===secondary24&&e.detail>0)return;
+ state24==='bay'?play(bay):modal.close()
+};
 modal.oncancel=e=>{if(state24==='bay'){e.preventDefault();play(bay)}};
-modal.onclose=()=>{if(modal.open||state24==='free')return;clear24();modal.querySelector('iframe')?.remove();$('[data-port=game]').focus()};
+modal.onclose=()=>{if(modal.open||state24==='free')return;back43('menu');clear24();modal.querySelector('iframe')?.remove();$('[data-port=game]').focus()};
 free.onclick=()=>{
  state24='free';entered24=false;modal.close();window.dispatchEvent(new Event('campus22-enter'));
  if(window.campusStart?.phase==='failed')$('#retry22')?.click();
@@ -2576,7 +2654,7 @@ free.onclick=()=>{
  }
  },100)
 };
-document.addEventListener('click',e=>{if(state24==='free'&&e.target.closest?.('#v-map'))clear24()},true);
+document.addEventListener('click',e=>{if(state24==='free'&&e.target.closest?.('#v-map')){back43('menu');clear24()}},true);
 new MutationObserver(()=>{
  if(state24==='free'&&entered24&&!document.body.classList.contains('in-field')){
  entered24=false;requestAnimationFrame(()=>{if(state24==='free'){if(dialogOpen())clear24();else play(free)}})
@@ -2585,7 +2663,7 @@ new MutationObserver(()=>{
  document.querySelectorAll('[data-port]').forEach(b=>b.onclick=()=>{
   const k=b.dataset.port,loader=k==='roam'&&$('#explore');
   if(loader&&loader.disabled)return;
-  port.cancel();if(k==='game')return play();
+  port.cancel();if(k==='game'){push43('menu');return play()}
   if(k==='navigation')return port.map?port.map():window.walk.open(null);
   if(!port.start)return port.warn('三维尚未就绪，可先点 3D 导航找楼');
   port.start(k);
@@ -3293,6 +3371,27 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
  document.addEventListener('visibilitychange',showFirst);
  document.addEventListener('close',showFirst,true);
  window.addEventListener('pageshow',showFirst);
+ // A slow HTML stream may expose the notice before the room catalogue arrives.
+ const early=$('inside37'),label=early.lastChild,original=label.textContent;
+ let wanted=false;
+ function clearEarly(){
+  if(!wanted)return;
+  wanted=false;label.textContent=original;early.removeAttribute('aria-busy')
+ }
+ function queueEarly(){
+  if(wanted||document.hidden||!box.open)return;
+  wanted=true;label.textContent='正在准备…';early.setAttribute('aria-busy','true')
+ }
+ early.onclick=queueEarly;early.disabled=false;
+ box.addEventListener('close',clearEarly);
+ document.addEventListener('visibilitychange',clearEarly);
+ window.addEventListener('pagehide',clearEarly);
+ window.addEventListener('campus-inside-ready',()=>{
+  const go=wanted&&box.open&&!document.hidden&&!document.querySelector('dialog[open]:not(#hello20)');
+  clearEarly();box.removeEventListener('close',clearEarly);
+  document.removeEventListener('visibilitychange',clearEarly);window.removeEventListener('pagehide',clearEarly);
+  if(go)queueMicrotask(()=>{if(box.open&&!document.hidden)early.click()})
+ },{once:true});
  if(first)showFirst();else if(!direct)entry.enter22('direct');
 
  email.onclick=()=>email.select();
@@ -4557,11 +4656,19 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
   msg.textContent="正在打开"+r.name+"… 可返回"+destination+"。";msg.hidden=false;
   const f=frame=document.createElement('iframe');f.title=r.name;f.src=r.src+(/^https?:$/.test(location.protocol)?'?v='+r.source.slice(0,16):'');
   function fail(){
-   if(cur!==lock||dialog.dataset.ready)return;
+   if(cur!==lock||dialog.dataset.ready||frame!==f)return;
+   clearTimeout(timer);f.style.display='none';back.focus({preventScroll:true});
    msg.hidden=false;msg.textContent="片段未能打开。请返回"+destination+"后重试。"
   }
   f.onerror=()=>{if(cur===lock){clearTimeout(timer);fail()}};timer=setTimeout(()=>{if(cur===lock&&!dialog.dataset.ready)msg.textContent="仍在加载，可继续等待或返回"+destination+"。"},14000);
-  f.onload=()=>{if(cur===lock&&dialog.open)f.focus()};dialog.append(f)
+  f.onload=()=>{
+   if(cur!==lock||frame!==f||!dialog.open)return;
+   if(!dialog.dataset.ready&&/^https?:$/.test(location.protocol)){
+    const child=f.contentDocument;
+    if(!child||!child.querySelector('canvas#view,canvas#scene,canvas#room'))return fail()
+   }
+   f.focus()
+  };dialog.append(f)
  }
  function open(b,r){
   if(dialog.open||document.querySelector('dialog[open]')||document.hidden)return;
@@ -4742,11 +4849,18 @@ const indoor24=(()=>{
    for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});
    document.addEventListener('click',map,true);
    query.blur();finder.close();window.port.cancel();const ticket=window.port.serial;
-   history23.enter('walk41',()=>{
+   function backWalk43(){
     if(!entered)return cancel42();
-    if(document.querySelector('dialog[open]'))return;
+    const top=Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+    if(top){
+     history23.enter('walk41',backWalk43);
+     if(top.requestClose)top.requestClose();
+     else if(top.dispatchEvent(new Event('cancel',{cancelable:true})))top.close();
+     return
+    }
     if(quit&&!quit.disabled)quit.click()
-   });
+   }
+   history23.enter('walk41',backWalk43);
    document.addEventListener('keydown',escape42,true);
    delay=setTimeout(()=>{
     if(finished||entered)return;
@@ -4863,6 +4977,7 @@ const indoor24=(()=>{
  const welcomeButton=$('inside37');
  welcomeButton.onclick=()=>start(welcomeButton,'');
  welcomeButton.disabled=false;
+  window.dispatchEvent(new Event('campus-inside-ready'));
  browse.onclick=()=>show('',group);
  full.onclick=()=>show('all');
  for(const [id,key] of [['view','chunhua'],['library','zhixing'],['gym','gym']]){
