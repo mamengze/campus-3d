@@ -505,14 +505,14 @@ function ui(s){
   if(paused||end){
    write('result',end?s.result:'已暂停');write('summary','你 '+s.player.score+' ∶ '+s.bot.score+' 练习机　剩余 '+Math.ceil(s.time)+' 秒');
    write('resume',end?'再来一局':'继续')
-  }
+  }else if(count||free){write('result','');write('summary','')}
  }
  write('swap',(s.view===1?'第一':'第三')+'人称'+(matchMedia('(pointer:coarse)').matches?'':' · V'));
  show('hold',free&&s.near);
  $('hold').style.setProperty('--pct',Math.round(100*s.hold)+'%');
  if(count)write('bar','练习即将开始　'+Math.ceil(s.count)+'　先得 5 分');
+ if(live||end||(paused&&s.previous==='live'))write('bar','你 '+s.player.score+' ∶ '+s.bot.score+' 练习机　'+Math.ceil(s.time)+' 秒');
  if(live){
-  write('bar','你 '+s.player.score+' ∶ '+s.bot.score+' 练习机　'+Math.ceil(s.time)+' 秒');
   write('gear','护盾 '+s.player.shield+'　'+(s.reload?'换弹中':'弹量 '+s.ammo+' / 12'));
   $('aim').classList.toggle('pressed',s.focus);
   $('cross').classList.toggle('hit',mark>0);$('cross').classList.toggle('target',hit);

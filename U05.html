@@ -73,6 +73,16 @@ dialog footer{display:flex;gap:8px;justify-content:flex-end}
  dialog{padding:17px}
 }
 @media(max-width:305px){#turn span{display:none}#info .badge{display:none}}
+.room-reading{display:contents}
+@media(max-height:520px){
+ #about[open]{display:flex;flex-direction:column;gap:8px;width:min(520px,94vw);max-width:94vw;max-height:calc(100dvh - 20px);padding:12px 17px;overflow:hidden}
+ #about .room-reading{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+ #about .room-reading:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+ #about :is(h1,h2){font-size:18px;line-height:1.4;margin:0 0 6px}
+ #about p{margin:0 0 8px}
+ #about p:last-child{margin-bottom:0}
+ #about > :last-child{flex:none;margin:0}
+}
 </style>
 </head>
 <body>
@@ -96,11 +106,11 @@ dialog footer{display:flex;gap:8px;justify-content:flex-end}
 </section>
 <div id="loading" class="float">正在打开教室…</div>
 <output id="error" class="float" hidden></output>
-<dialog id="about" aria-labelledby="title">
+<dialog id="about" aria-labelledby="title"><div class="room-reading" role="region" aria-label="漫游说明" tabindex="0">
 <h1 id="title">普通教室样间</h1>
 <p>参照校园图集 D03、D04 中的平层教室制作。窗边、课桌与教学墙取自同类空间。房间尺寸、座位数量、后墙和窗外景物为示意，未确认具体楼栋与楼层。</p>
 <p>拖动画面环顾，使用摇杆、方向键或 WASD 行走。自动行走时可按停下，或直接拖动接管。按 R 回后排，Esc 退出。</p>
-<footer><button id="close" class="primary">继续参观</button></footer>
+</div><footer><button autofocus id="close" class="primary">继续参观</button></footer>
 </dialog>
 <dialog id="leave" aria-labelledby="exitTitle">
 <h1 id="exitTitle">已退出教室</h1>
@@ -831,7 +841,7 @@ function clock(){
  room.tick();wake();clockTimer=setTimeout(clock,60500-(Date.now()%60000))
 }
 function pause(dialog){
- halt();paused=true;clearTimeout(clockTimer);canvas.dataset.mode='paused';dialog.showModal()
+ halt();paused=true;clearTimeout(clockTimer);canvas.dataset.mode='paused';dialog.showModal();if(dialog.id==='about')dialog.querySelector('.room-reading').scrollTop=0
 }
 function resume(restart=false){
  for(const d of [$('leave'),$('about')])if(d.open)d.close();
@@ -862,6 +872,8 @@ function bindTap(id,fn){
  })
 }
 bindTap('info',()=>pause($('about')));bindTap('close',()=>resume());
+// The close button commits on pointerup. Suppress only its compatibility tap after the dialog disappears.
+$('close').addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 bindTap('resume',()=>resume());bindTap('restart',()=>resume(true));
 bindTap('reset',reset);bindTap('exit',leave);bindTap('walk',walk);bindTap('turn',turn);
 for(const d of [$('leave'),$('about')])d.oncancel=e=>{e.preventDefault();resume()};

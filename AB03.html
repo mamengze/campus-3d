@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>室内球场一角 · 单篮漫游</title><link rel="icon" href="data:,">
+<title>体育馆 · 球场局部漫游</title><link rel="icon" href="data:,">
 <!-- Hallmark | existing walkthrough controls | daylight stone and campus blue
 P5 主画面全幅 H4 入口与离开同层 E4 双手与键鼠 S5 边线取景 R5 无常驻面板 V4 视点和帮助分开 -->
 <style>
@@ -27,24 +27,31 @@ article h2{font-size:21px;font-weight:650;margin:0}article p{font-size:14px;line
 @media(max-width:620px){.location{padding:8px 10px;gap:7px}.location svg{display:none}.location strong{font-size:15px}.location small{font-size:10px;letter-spacing:.03em}.label{display:none}nav button{padding:0;min-width:44px}#hint{font-size:12px;max-width:100%;white-space:normal;text-align:center;width:max-content}#views button{padding:0 13px}.touch #views button{font-size:12px;padding:0 9px}.touch #stick{bottom:5px;left:0;width:92px;height:92px}.touch #hint{bottom:117px}}
 @media(max-width:359px){.touch #views button{padding:0 7px;font-size:12px}.touch #stick{width:84px;height:84px}.touch #hint{bottom:105px}}
 @media(max-height:420px){.location small{display:none}.location{padding:6px 12px}.touch #hint{bottom:66px;left:auto;right:0;transform:none;font-size:11px}.touch #stick{width:90px;height:90px;bottom:0}article{padding:16px}article p{margin:7px 0 11px;font-size:13px}}
+/* Keep the AB03 joystick and the fourth preset on separate touch targets. */
+.touch #views button{padding-inline:10px}
+@media(max-width:425px){.touch #views button{padding-inline:7px;min-width:41px}.touch #stick{left:0;width:88px;height:88px}}
+@media(max-width:365px){.touch #views{padding:3px}.touch #views button{min-width:38px;padding-inline:5px;font-size:12px}.touch #stick{width:79px;height:79px}}
+@media(max-width:330px){.touch #views button{min-width:37px;padding-inline:4px}.location small{letter-spacing:0}.location{padding-inline:7px}}
+@media(max-height:360px){article{overflow:auto;max-height:96vh;touch-action:pan-y}article p{line-height:1.52}#hint{display:none}}
+
 </style></head>
 <body>
-<canvas id="view" tabindex="0" aria-label="室内球场一角，拖动画面环顾"></canvas>
+<canvas id="view" tabindex="0" aria-label="体育馆球场，拖动画面环顾"></canvas>
 <div id="ui" hidden>
 <header>
 <div class="bar location">
 <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 17V4h22v13H3ZM10 16v-6h8v6M8 17h12l-2 8h-8ZM11 18l3 6 3-6"/></svg>
-<div><strong>室内球场一角</strong><small>独立样段 · 馆名待核</small></div></div>
+<div><strong>体育馆球场</strong><small>局部复原 · 尺寸推定</small></div></div>
 <nav class="bar">
 <button id="help" title="操作说明" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.4 2.6Q12 12 12 14m0 3v.15"/></svg></button>
-<button id="reset" title="回到原角度 (R)" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .3 5"/></svg><span class="label">复位</span></button>
+<button id="reset" title="回到横看视角 (R)" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .3 5"/></svg><span class="label">复位</span></button>
 <button id="exit" title="退出室内 (Esc)" aria-label="退出室内"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h7m-1-8h11m-4-4 4 4-4 4"/></svg><span class="label">退出</span></button>
 </nav></header>
-<div id="views" class="bar" role="group" aria-label="切换观察位置"><button>原角度</button><button>篮下</button><button>边线回看</button></div>
+<div id="views" class="bar" role="group" aria-label="切换观察位置"><button>原角度</button><button>篮下</button><button>边线回看</button><button>横看</button></div>
 <div id="hint" role="status"></div>
 <div id="stick" aria-label="移动摇杆"><svg viewBox="0 0 100 100"><path d="m45 14 5-5 5 5m31 31 5 5-5 5M45 86l5 5 5-5M14 45l-5 5 5 5"/></svg><div id="knob"></div></div>
 </div>
-<div id="cover"><article role="dialog" aria-modal="true" aria-labelledby="title"><h2 id="title">正在打开室内球场一角</h2><p id="desc" role="status">正在准备离线场景…</p><button id="okay" disabled hidden>进入</button></article></div>
+<div id="cover"><article role="dialog" aria-modal="true" aria-labelledby="title"><h2 id="title">正在打开体育馆球场</h2><p id="desc" role="status">正在准备离线场景…</p><button id="okay" disabled hidden>进入</button></article></div>
 <script type="text/plain" id="licenses">Three.js r187 (MIT), module specifiers adjusted for offline loading.
 The MIT License
 
@@ -248,7 +255,7 @@ function hall(T,scene,api){
   }
   const wall=batch('灰白梁柱与窗垛',.81,.025);
   const metal=batch('窗框与挑檐',.48,.25);
-  const glass=batch('深色竖窗',.32,.36);
+  const glass=batch('采光竖窗',0,0,true);
   const steel=batch('钢桁架与檩条',.61,.29);
   const roof=batch('灰色压型屋面',.78,.075);
   const bulbs=batch('球灯发光罩',0,0,true);
@@ -295,8 +302,8 @@ function hall(T,scene,api){
     }
     function light(s,base,top,id){
       const h=top-base,y=(base+top)/2;
-      // 靠外一层暗玻璃，侧边小企口在斜视时保留墙厚。
-      panel(glass,[0x293038,0x29343d,0x20272e,0x343b42][id%4],s,y,-.156,.762,h,.03);
+      // 靠外一层透光玻璃，侧边小企口在斜视时保留墙厚。
+      panel(glass,[0xfffcf4,0xf6fcff,0xfff6e4,0xf0f8ff][id%4],s,y,-.156,.762,h,.03);
       for(const k of [-1,1]){
         panel(metal,0x4c5054,s+k*.356,y,-.101,.047,h,.098);
         panel(metal,0x989c9e,s+k*.338,y,-.047,.011,h,.012);
@@ -425,7 +432,7 @@ function makeRoom(T,renderer,touch){
  const unit=new T.BoxGeometry(),trans=new T.Object3D(),batches=new Map();
  const plaster=new T.MeshStandardMaterial({roughness:.82});
  const frame=new T.MeshStandardMaterial({roughness:.38,metalness:.32});
- const glass=new T.MeshStandardMaterial({roughness:.21,metalness:.21});
+ const glass=new T.MeshStandardMaterial({roughness:.21,metalness:.21});const luminous=basic({});
  function rect(m,c,x,y,z,w,h,d){
    if(!batches.has(m))batches.set(m,[]);
    trans.position.set(x,y,z);trans.scale.set(w,h,d);trans.updateMatrix();
@@ -447,7 +454,7 @@ function makeRoom(T,renderer,touch){
      const cut=side||i===4||i===10||i===11;
      if(cut)continue;
      const start=s-.367;part(plaster,white,(start+last)/2,2.1,-.08,start-last,2.12,.16);
-     part(glass,[0x3a4148,0x292e39,0x252936,0x333945][i%4],s,2.10,-.122,.735,2.12,.017);
+     part(luminous,[0xf5f2e9,0xe6eff3,0xfff4dd,0xfcfcf6][i%4],s,2.10,-.122,.735,2.12,.017);
      for(let k of [-1,1]){
        part(frame,0x737879,s+k*.345,2.10,-.043,.038,2.12,.069);
        part(frame,0x6a6d72,s,2.10+k*1.043,-.043,.73,.034,.069)
@@ -479,6 +486,14 @@ function makeRoom(T,renderer,touch){
        part(frame,0xd1bbac,x+.157,.886,.143,.015,.096,.013)
      }
    }
+   if(!side)for(const i of [0,2,5,7,9]){
+     const s=lo+.875+i*1.75;
+     part(plaster,0xb9b9b4,s,.438,.113,1.048,.673,.174);
+     for(let j=-9;j<=9;j++)part(plaster,0xdddeda,s+j*.054,.438,.215,.037,.645,.054);
+     for(let y of [.153,.763])part(frame,0xc0c1bf,s,y,.22,1.04,.037,.047);
+     for(let t of [-1,1])part(frame,0xa6a8ac,s+t*.38,.08,.161,.041,.16,.066)
+   }
+
    // Thin pipes in the upper part of the low wall, one soft red return.
    const pipe=new T.Mesh(new T.CylinderGeometry(.045,.045,span-.45,12),new T.MeshStandardMaterial({color:0xbd3b44,metalness:.19,roughness:.38}));
    pipe.position.set(side?10.215:mid,3.77,side?mid:-5.115);pipe.rotation[side?'x':'z']=Math.PI/2;scene.add(pipe);
@@ -509,7 +524,7 @@ function makeRoom(T,renderer,touch){
  }
  stop(21,0,11.50,Math.PI);stop(16.90,-10.50,3.05,Math.PI/2);
  // Cool high-bay ambient light, soft pools on the lower walls and a local reflection probe.
- const sky=new T.HemisphereLight(0xf8f9ff,0xe2d6d3,1.76),key=new T.DirectionalLight(0xfffaf0,1.58),rim=new T.DirectionalLight(0xe1edff,.94);
+ const sky=new T.HemisphereLight(0xf8f9ff,0xe2d6d3,2.03),key=new T.DirectionalLight(0xfffaf0,1.75),rim=new T.DirectionalLight(0xe1edff,.94);
  key.position.set(-1.3,6,4);rim.position.set(-5.7,4,-3);
  scene.add(sky,key,rim);
  const matset=new Set();
@@ -621,8 +636,8 @@ function courtFloor(T,scene,target){
    uv+=vec2(n-.67,cloud(p*4.4)-.5)*.0037;
    vec3 reflection=mix(textureLod(bounce,uv,1.15).rgb,textureLod(bounce,uv,2.85).rgb,.43);
    float f=1.-normalize(cameraPosition-P).y;
-   vec3 color=base*.83+reflection*(.145+.308*f*f)*mix(vec3(.8),sqrt(base),.28);
-   color+=pow(max(reflection-.55,vec3(0)),vec3(2.))*1.15;
+   vec3 color=base*.83+reflection*(.17+.356*f*f)*mix(vec3(.8),sqrt(base),.28);
+   color+=pow(max(reflection-.55,vec3(0)),vec3(2.))*.83;
    vec3 ray=reflect(normalize(P-cameraPosition),vec3(0,1,0));
    vec2 onCeiling=p+ray.xz*10.095/max(.028,ray.y);
    vec2 spot=abs(fract((onCeiling-vec2(2.58,-3.115))/vec2(5.16,4.11)+.5)-.5);
@@ -635,16 +650,332 @@ function courtFloor(T,scene,target){
 }
 
 
+// GY20: a separate low sideline view. No transform or walk link to the D12 corner.
+function makeSide(T,renderer){
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(41.75,1,.068,105),mirror=new T.PerspectiveCamera();
+ scene.background=new T.Color(0x737b82);
+ const target=new T.WebGLRenderTarget(64,64,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+ const main=hoop(T,scene,{});
+ main.position.set(-14.27,0,-29.62);
+ for(const [x,z,angle] of [[3.11,-29.62,0],[2.425,-5.77,Math.PI]]){
+   const g=main.clone();g.position.set(x,0,z);g.rotation.y=angle;
+   if(angle)g.traverse(o=>{if(o.material?.isMeshStandardMaterial&&!o.material.transparent){o.material=o.material.clone();o.material.color.setRGB(.53,.585,.655)}});
+   scene.add(g)
+ }
+ const sky=new T.HemisphereLight(0xfffcf4,0xabb6c2,2.37),sun=new T.DirectionalLight(0xfffcf0,1.65);
+ sun.position.set(-3.3,4.8,-4.15);
+ const fill=new T.DirectionalLight(0xd9e6ff,.85);fill.position.set(2.6,4.6,4.1);scene.add(sky,sun,fill);
+ const items={box:[],bar:[],lamp:[]},up=new T.Vector3(0,1,0),V=T.Vector3;
+ // 0 plaster, 1 pane, 2 aluminum, 3 steel, 4 emitter, 5 ceiling, 6 red pipe, 7 cut plane, 8 radiator.
+ const b=(c,x,y,z,w,h,d,k=0,rz=0)=>items.box.push({c,x,y,z,w,h,d,k,rz});
+ function pipe(c,x,y,z,a,t,u,r,k=3){
+   const q=new V(a-x,t-y,u-z),h=q.length();
+   items.bar.push({c,x:(a+x)*.5,y:(t+y)*.5,z:(u+z)*.5,w:r,h,d:r,k,q:q.normalize()})
+ }
+ const wall=0xe2dfd1,steel=0x3c3936,lightMetal=0xaaa8a1,neutral=0xc3c3bc,ruby=0x8d3531;
+ const back=-33.8,L=31.68,spacing=1.76;
+ b(0xbebaae,0,6.64,back-.4,L*2,13.28,.22);
+ 
+ b(0xc4c1ba,0,.078,back+.013,L*2,.156,.063,2);
+ for(const [y,h] of [[.448,.896],[3.861,.681],[8.54,.579],[12.57,1.452]]){
+   b(wall,0,y,back-.132,L*2,h,.264)
+ }
+ function pane(x,base,top,j,index){
+   const w=.845,h=top-base,y=(base+top)/2;
+   const colors=index===0?[0xfffdf1,0xfff0d2,0xfdfbf4,0xeaf6fc,0xffecda,0xfffcf6]:[0xfffcf5,0xfefefe,0xf1f8ff,0xfffef7,0xfffcf5,0xfffefb];
+   b(colors[(j+index)%6],x,y,back-.155,w,h,.025,1);
+   for(let side of [-1,1]){
+     b(neutral,x+side*(w*.5+.039),y,back-.052,.072,h,.124,2);
+     b(0x918f84,x+side*(w*.5-.009),y,back-.114,.026,h,.071,2);
+     b(lightMetal,x,y+side*(h*.5-.008),back-.112,w,.036,.078,2)
+   }
+   if(h>1.63)b(0xbdb9b0,x,top-.75,back-.092,w,.033,.081,2);
+   if(h>3.27&&j%4!==0)b(0xb8b6b0,x,base+1.51,back-.098,w,.034,.08,2);
+   b(0xe5e3dc,x,base-.018,back-.032,w+.139,.052,.314,2)
+ }
+ for(let i=0;i<36;i++){
+   const x=-L+(i+.5)*spacing;
+   const k=(i+1)%4;
+   // The middle row alternates full-height glazing and short upper/lower lights.
+   for(let [id,base,head] of [[0,.896,3.521],[1,4.201,8.25],[2,8.8295,11.844]]){
+     let lo=base,hi=head;
+     if(id===1){
+       if(k===1&&i!==21)lo=6.47;
+       if(k===3&&i!==12)hi=5.73;
+     }
+     if(id===0&&i%5===2)lo=1.337;
+     if(id===2)hi=11.844-.179*Math.abs((i+2)%8-3.5);
+     const w=(spacing-.926)*.5;
+     for(let s of [-1,1])b(wall,x+s*(.463+w/2),(base+head)/2,back-.132,w,head-base,.264);
+     if(lo>base)b(wall,x,(lo+base)*.5,back-.132,.926,lo-base,.264);
+     if(hi<head)b(wall,x,(hi+head)*.5,back-.132,.926,head-hi,.264);
+     pane(x,lo,hi,i,id)
+   }
+   if(i%4===1||i%4===2){
+     b(0xa8aaa8,x,.472,back+.116,1.163,.779,.193,8);
+     for(let n=-9;n<=9;n++)b(0xc8c8c4,x+.059*n,.473,back+.228,.048,.739,.065,8);
+     for(let h of [.116,.842])b(0xc6c6c3,x,h,back+.229,1.174,.048,.073,8);
+     for(let q of [-.476,.476]){
+       b(0x797a7a,x+q,.061,back+.166,.047,.122,.091,2);
+       pipe(0x898885,x+q,.751,back+.17,x+q,.751,back,.028,2)
+     }
+   }
+   if(i%4===0){
+     const X=x-.88;
+     b(0xdad7cc,X,6.192,back+.093,.493,12.384,.225);
+     b(0xbebbb5,X,1.08,back+.194,.51,2.16,.04);
+     for(let h of [3.74,8.52])b(0xe3e1db,X,h,back+.207,.624,.543,.149);
+     if(i%8===0){
+       pipe(ruby,X+.258,3.855,back+.339,X+.258,2.367,back+.339,.05,6);
+       pipe(ruby,X+.258,2.367,back+.339,X+.258,2.367,back+.09,.05,6);
+       b(0x873934,X-.15,.793,back+.34,.457,1.161,.199,6);
+       b(0x614546,X-.15,.81,back+.444,.387,.956,.016,2)
+     }
+   }
+ }
+ for(let y of [3.832,8.483]){
+   b(0xd7d3c6,0,y,back+.051,2*L,.419,.111);
+   const col=y<5?ruby:0x554f41;
+   pipe(col,-L,y+.071,back+.381,L,y+.071,back+.381,y<5?.069:.047,y<5?6:2);
+   for(let i=0;i<43;i++){
+     const x=-31.5+i*1.5;
+     b(0x827f7a,x,y+.016,back+.248,.045,.037,.448,2);
+     pipe(0x918d85,x,y-.196,back+.043,x,y+.016,back+.363,.017,2);
+     if(i%4===1)pipe(col,x-.068,y+.071,back+.381,x+.068,y+.071,back+.381,.089,y<5?6:2)
+   }
+ }
+ // Small geometric returns at the edge of the observed roof. Sloping underside on alternating spans.
+ for(let i=0;i<8;i++){
+   const x=-28.16+i*7.04;
+   const slope=(i%2===0?-1:1)*.138;
+   b(0xd5d0c6,x,11.78,back+.393,7.19,.58,1.273,0,slope);
+   b(0x887e6e,x,11.485,back+.219,7.14,.052,.72,2,slope)
+ }
+ // Visible space truss: upper square chords, lower offset chords and pyramids with four diagonals.
+ b(0x575453,0,13.256,-13.72,63.4,.135,40.5,5);
+ for(let i=0;i<90;i++)b(0x373638,-31.45+i*.703,13.158,-13.76,.063,.076,40.4,3);
+ const cap=13.018,base=10.91,pitch=2.64,dz=2.798;
+ for(let j=0;j<14;j++){
+   const z=-33.451+j*dz;
+   pipe(steel,-L,cap,z,L,cap,z,.058);
+   pipe(0x393634,-L,base,z+dz/2,L,base,z+dz/2,.036);
+   for(let i=0;i<24;i++){
+     const x=-L+i*pitch,t=x+pitch/2,k=z+dz/2;
+     pipe(steel,x,cap,z,x,cap,z+dz,.05);
+     pipe(steel,t,base,k,t,base,k+dz,.037);
+     for(let a of [x,x+pitch])for(let u of [z,z+dz])pipe(0x47423f,t,base,k,a,cap,u,.029);
+     b(0x36322d,t,base,k,.142,.134,.144,3);
+     if((i+j)%3===0)pipe(0x706861,x,cap,z,x+pitch,cap,z+dz,.019);
+   }
+ }
+ const points=[];
+ for(let j=0;j<7;j++)for(let i=0;i<12;i++){
+   const x=-30.36+i*5.28,z=-32.052+j*2*dz;
+   pipe(steel,x,base,z,x,10.439,z,.022);
+   b(0x635b52,x,10.41,z,.15,.115,.15,2);
+   pipe(0x928a79,x,10.303,z,x,10.365,z,.224,2);
+   items.lamp.push({c:0xfffef5,x,y:10.284,z,w:.204,h:.104,d:.205,k:4});
+   points.push(x,10.183,z);
+ }
+ // Neutral limits mark unseen directions and prevent any implied entry or extended court.
+ b(0xa5b0b5,0,6.64,6.42,63.56,13.29,.162,7);
+ for(let s of [-1,1])b(0xa5b0b5,s*31.715,6.64,-13.72,.122,13.29,40.47,7);
+ return renderSide(T,renderer,scene,cam,mirror,target,items,up,points)
+}
+
+function renderSide(T,renderer,scene,cam,mirror,target,items,up,points){
+ const structure=new T.ShaderMaterial({
+  vertexShader:`
+  attribute float kind;
+  varying float K;
+  varying vec3 N,P,C,Q;
+  void main(){
+    vec4 p=instanceMatrix*vec4(position,1.);
+    mat3 a=mat3(instanceMatrix);
+    N=normalize(a*(normal/vec3(dot(a[0],a[0]),dot(a[1],a[1]),dot(a[2],a[2]))));
+    P=p.xyz;C=instanceColor;K=kind;Q=position;
+    gl_Position=projectionMatrix*viewMatrix*p;
+  }`,
+  fragmentShader:`
+    varying vec3 N,P,C,Q;
+    varying float K;
+    float fall(float v,float k){return exp(-abs(v)*k);}
+    float band(float n,float a,float b,float w){return smoothstep(a-w,a+w,n)*(1.-smoothstep(b-w,b+w,n));}
+    void main(){
+     vec3 n=normalize(N),eye=normalize(cameraPosition-P);
+     float x=P.x,y=P.y,z=P.z;
+     float t=abs(mod(x,1.76)-.88);
+     float bay=abs(mod(x+3.52,7.04)-3.52);
+     float rib=1.-.18*fall(bay-.247,9.);
+     float ceiling=smoothstep(10.31,13.,y);
+     float under=.068*fall(y-3.62,6.)+.148*fall(y-8.163,4.)+.088*fall(y-11.55,4.);
+     float ext=.968-.337*fall(y,1.12)-under;
+     float ao=1.-.21*fall(t-.46,9.4);
+     float tone=.784+.045*n.x+.052*n.y+.081*n.z;
+     vec3 c=C*tone*ext*rib*ao;
+     float bounce=fall(t-.431,4.)*band(y,.96,11.69,.28);
+     float base=smoothstep(1.52,3.08,y);
+     float lightPool=band(fract((x-.363*y)*.144),.18,.357,.046)*band(y,3.57,11.68,.69);
+     lightPool*=band(x,-10.,6.,4.)+.48*band(x,13.,18.,3.);
+     c*=mix(vec3(.887,.904,.937),vec3(.96,.964,.957),base);
+     if(K<.5){
+       c+=vec3(1.,.917,.677)*(.125*bounce+.214*lightPool+.016*base);
+       c*=.964+.047*sin(x*.517+1.)+.035*sin(y*.69);
+       c*=1.-.038*fall(y-1.954,16.);
+     }else if(K<1.5){
+       float shine=1.07+.137*Q.y+.047*sin(1.107*x);
+       c=C*shine+vec3(.024,.018,.013);
+       if(y<3.56){
+         c*=.948+.056*sin(x*1.82);
+         float g=band(abs(Q.x),.112,.33,.012)*band(Q.y,-.5,.112,.051);
+         c-=vec3(.081,.067,.034)*g;
+         c+=vec3(.039,.025,.017)*fall(Q.x,6.);
+       }
+     }else if(K<2.5){
+       c*=1.22;c+=vec3(.132,.125,.108)*bounce;
+     }else if(K<3.5){
+       float facing=max(0.,dot(n,normalize(vec3(.145,-.54,-.35))));
+       c=C*(.716+.49*facing)+.012*pow(facing,8.);
+       c+=.014*fall(z+31.44,.69);
+     }else if(K<4.5){
+       c=C*1.38;
+     }else if(K<5.5){
+       c=C*(.61+.194*cos(.94*z)+.18*sin(x*.731))+.019;
+     }else if(K<6.5){
+       c=C*(.547+.45*max(dot(n,normalize(vec3(.18,.84,.46))),0.))+.012;
+     }else if(K<7.5){
+       float axis=abs(n.z)>.7?x:z;
+       float stripe=step(.4,fract(axis*.96))*band(y,.967,1.009,.018);
+       c=C*(.514+.29*exp(-abs(y-5.)*.49))+.183*stripe;
+     }else{
+       c=C*(.563+.06*n.x+.067*n.z)*(.87+.16*smoothstep(.12,.84,y));
+     }
+     gl_FragColor=vec4(c,1.);
+     #include <colorspace_fragment>
+    }`
+ });
+ const obj=new T.Object3D();
+ for(const [type,instances] of Object.entries(items)){
+   const geo=type==='bar'?new T.CylinderGeometry(1,1,1,6,1,true):type==='box'?new T.BoxGeometry():new T.SphereGeometry(1,12,8);
+   const mesh=new T.InstancedMesh(geo,structure,instances.length),kinds=new Float32Array(instances.length);
+   instances.forEach(({x,y,z,w,h,d,c,k,q,rz},i)=>{
+     obj.position.set(x,y,z);obj.scale.set(w,h,d);
+     if(q)obj.quaternion.setFromUnitVectors(up,q);else obj.rotation.set(0,0,rz||0);
+     obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,new T.Color(c));kinds[i]=k
+   });
+   geo.setAttribute('kind',new T.InstancedBufferAttribute(kinds,1));scene.add(mesh)
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ const glow=new T.Points(g,new T.ShaderMaterial({
+   transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+   uniforms:{pixels:{value:750}},
+   vertexShader:`uniform float pixels;
+    void main(){vec4 p=modelViewMatrix*vec4(position,1.);
+      gl_Position=projectionMatrix*p;gl_PointSize=clamp(pixels*projectionMatrix[1][1]*1.25/max(1.,-p.z),4.,113.);}`,
+   fragmentShader:`void main(){vec2 p=gl_PointCoord-.5;float r=length(p);gl_FragColor=vec4(1.,.989,.922,.358*exp(-r*13.)*(1.-smoothstep(.21,.5,r)));}`
+ }));
+ scene.add(glow);
+ const floorMat=new T.ShaderMaterial({
+   uniforms:{mirror:{value:target.texture}},
+   vertexShader:`
+    varying vec3 P;varying vec4 screenP;
+    void main(){
+      P=(modelMatrix*vec4(position,1.)).xyz;
+      screenP=projectionMatrix*viewMatrix*vec4(P,1.);
+      gl_Position=screenP;
+    }`,
+   fragmentShader:`
+   uniform sampler2D mirror;
+   varying vec3 P;varying vec4 screenP;
+   float hash(vec2 p){vec3 v=fract(p.xyx*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
+   float noise(vec2 v){vec2 f=fract(v),b=floor(v);f=f*f*(3.-2.*f);return mix(mix(hash(b),hash(b+vec2(1,0)),f.x),mix(hash(b+vec2(0,1)),hash(b+1.),f.x),f.y);}
+   float edge(float d,float w){float a=min(.132,.54*fwidth(d)+.001);return 1.-smoothstep(w-a,w+a,abs(d));}
+   float oval(vec2 p,vec2 ctr,vec2 size){vec2 q=(p-ctr)/size;return exp(-dot(q,q));}
+   void main(){
+     vec2 p=P.xz;
+     float fine=noise(p*vec2(22.,46.))-.5;
+     float texture1=noise(p*vec2(1.43,7.))-.5;
+     float texture2=noise(p*vec2(4.72,13.2))-.5;
+     float seams=abs(fract(p.y*2.232+.5)-.5);
+     float tile=hash(vec2(floor(p.y*2.232),floor(p.x*.497)));
+     float joint=edge(seams,.004)*.042;
+     float d=p.y+.016*p.x;
+     float line=max(edge(d+4.945,.027),edge(d+7.15,.026));
+     line=max(line,max(edge(d+31.26,.026),edge(d+28.74,.024)));
+     line=max(line,edge(p.x+.18,.018)*smoothstep(7.11,7.17,-d));
+     float band=max(edge(d+6.047,1.101),edge(d+30.,1.26));
+     vec3 wax=vec3(.034,.167,.148);
+     vec3 vermilion=vec3(.364,.078,.108);
+     vec3 base=mix(wax,vermilion,band);
+     base=mix(base,vec3(.265,.094,.127),.81*smoothstep(7.32,10.75,-d)*(1.-smoothstep(16.,25.,-d)));
+     base*=.79+.21*smoothstep(1.,5.,-d);
+     base=mix(base,vec3(.824,.823,.757),line);
+     float contact=1.-.24*exp(-abs(p.y+33.53)*2.92);
+     contact*=1.-.68*oval(p,vec2(-14.27,-31.7),vec2(.969,1.34));
+     contact*=1.-.65*oval(p,vec2(3.11,-31.7),vec2(.969,1.34));
+     contact*=1.-.69*oval(p,vec2(2.31,-3.58),vec2(1.056,1.48));
+     contact*=1.-.26*oval(p,vec2(2.96,-3.78),vec2(1.423,1.117));
+     float shine=pow(1.-max(0.,normalize(cameraPosition-P).y),2.);
+     float far=smoothstep(3.65,14.8,length(P-cameraPosition));
+     base*=.875+.054*tile+.065*texture2+.053*fine+.065*sin(p.x*.49);
+     vec2 uv=screenP.xy/screenP.w*vec2(.5,-.5)+.5;
+     vec2 ripple=vec2(texture1+.367*texture2+.173*fine,texture2+.253*fine);
+     uv+=ripple*vec2(.00318,.00423)*(1.-.44*far);
+     vec3 reflection=mix(textureLod(mirror,uv,.52).rgb,textureLod(mirror,uv,1.923).rgb,.307+.24*far);
+     float intensity=.148+.344*shine+.239*far;
+     vec3 fres=mix(base,reflection*mix(vec3(.803,.961,1.135),vec3(.994,.991,1.),far),intensity);
+     fres+=smoothstep(.495,.987,reflection)*(.242+.028*shine);
+     fres+=vec3(.011,.017,.027)*(.61+.61*texture1+.31*texture2);
+     fres*=1.-.167*smoothstep(1.22,2.78,p.x)*smoothstep(-10.,-3.41,p.y);
+     fres*=contact*(1.-joint)*(.989+.022*hash(gl_FragCoord.xy));
+     gl_FragColor=vec4(fres,1.);
+     #include <colorspace_fragment>
+   }`
+ });
+ const floor=new T.Mesh(new T.PlaneGeometry(63.49,40.32),floorMat);
+ floor.position.set(0,0,-13.701);floor.rotation.x=-Math.PI/2;scene.add(floor);
+ function size(w,h){
+   const ar=cam.aspect=w/h;
+   cam.fov=Math.min(108,Math.max(41.75,360/Math.PI*Math.atan(.608/ar)));
+   cam.updateProjectionMatrix();
+   const ratio=Math.min(1.75,devicePixelRatio||1,Math.sqrt(2460000/(w*h)));
+   renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);glow.material.uniforms.pixels.value=h*ratio;
+   const sc=Math.min(.805*ratio,Math.sqrt(995000/(w*h)));
+   target.setSize(Math.ceil(w*sc),Math.ceil(h*sc));
+ }
+ function draw(p){
+   cam.position.set(p.x,.91,p.z);cam.rotation.set(p.pitch,p.yaw,0,'YXZ');
+   mirror.copy(cam);mirror.position.y*=-1;mirror.rotation.set(-p.pitch,p.yaw,0,'YXZ');
+   floor.visible=false;renderer.setRenderTarget(target);renderer.render(scene,mirror);
+   floor.visible=true;renderer.setRenderTarget(null);renderer.render(scene,cam);
+ }
+ function project(x,y,z){let p=new T.Vector3(x,y,z).project(cam);return [(p.x+1)*.5,(1-p.y)*.5]}
+ return {size,draw,project}
+}
+
 function boot(T){
  const $=s=>document.querySelector(s),canvas=$('#view'),ui=$('#ui'),cover=$('#cover'),ok=$('#okay'),hint=$('#hint'),stick=$('#stick'),knob=$('#knob');
  const touch=!!navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches;
  if(touch)document.body.classList.add('touch');
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
- const room=makeRoom(T,renderer,touch);
- const places=[{x:-1.38,z:10.55,yaw:-.278,pitch:.216},{x:1.18,z:2.59,yaw:.452,pitch:.38},{x:-6.84,z:4.56,yaw:-1.09,pitch:.028}];
- const bounds=[-9.98,10.16,-5.06,11.27],radius=.235;
- const obstacles=[['篮架底座',-.64,.64,-3.30,-1.04]];
- let sentReady=false,p={},keys=new Set(),axis={x:0,y:0},look=null,steer=null,mode='loading',frame=0,last=0,dirty=true,resize=true,focusBack=null;
+ const lowBounds=[-6.63,5.26,-12.36,1.85],lowObstacles=[['近侧蓝色篮架',1.777,3.073,-4.725,-2.47]];
+ const sideRoom=makeSide(T,renderer),lens={w:0,h:0};
+ let corner=null,active=sideRoom;
+ const room={
+   size(w,h){lens.w=w;lens.h=h;sideRoom.size(w,h);if(corner)corner.size(w,h)},
+   draw(p){
+     if(!p.side&&!corner){
+       corner=makeRoom(T,renderer,touch);corner.size(lens.w,lens.h)
+     }
+     active=p.side?sideRoom:corner;active.draw(p);
+   },
+   project:(x,y,z)=>active.project(x,y,z)
+ };
+
+ const places=[{x:-1.38,z:10.55,yaw:-.278,pitch:.216},{x:1.18,z:2.59,yaw:.452,pitch:.38},{x:-6.84,z:4.56,yaw:-1.09,pitch:.028},{x:0,z:0,yaw:.055,pitch:-.012,side:true}];
+ const oldBounds=[-9.98,10.16,-5.06,11.27],radius=.235;
+ const oldObstacles=[['篮架底座',-.64,.64,-3.30,-1.04]];
+ let bounds=lowBounds,obstacles=lowObstacles,timer=0,sentReady=false,p={},keys=new Set(),axis={x:0,y:0},look=null,steer=null,mode='loading',frame=0,last=0,dirty=true,resize=true,focusBack=null;
  const views=[...document.querySelectorAll('#views button')],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  function blocked(x,z){
    if(x<bounds[0]+radius||x>bounds[1]-radius||z<bounds[2]+radius||z>bounds[3]-radius)return '分区边界';
@@ -687,15 +1018,15 @@ function boot(T){
    if(!frame)last=0;
  }
  function view(i,initial=false){
-   clear();p={...places[i],view:i};
+   clear();p={...places[i],view:i};bounds=p.side?lowBounds:oldBounds;obstacles=p.side?lowObstacles:oldObstacles;
    
    views.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-   hint.hidden=!initial;hint.textContent=touch?'左手摇杆移动  ·  右手拖动画面环顾':'WASD 移动　·　拖动环顾　·　Shift 快走';
+   clearTimeout(timer);if(initial)timer=setTimeout(()=>hint.hidden=true,2750);hint.hidden=!initial;hint.textContent=touch?'左手摇杆移动  ·  右手拖动画面环顾':'WASD 移动　·　拖动环顾　·　Shift 快走';
    dirty=true;request();
  }
  function resume(initial=false){
    mode='active';ui.hidden=false;cover.hidden=true;
-   if(initial)view(0,true);else{dirty=true;request()}
+   if(initial)view(3,true);else{dirty=true;request()}
    (focusBack&&focusBack.isConnected?focusBack:canvas).focus({preventScroll:true});focusBack=null;
  }
  function modal(type,title,desc,caption,action){
@@ -705,13 +1036,13 @@ function boot(T){
  }
  function exit(){
    if(mode==='exit')return;
-   modal('exit','已退出室内漫游','室内球场一角已暂停。可以关闭此页，或从原角度重新进入。','重新进入',()=>resume(true));
+   modal('exit','已退出室内漫游','体育馆球场已暂停。可以关闭此页，或从边线横看重新进入。','重新进入',()=>resume(true));
    if(window.parent!==window)window.parent.postMessage({type:'campus:AB03:exit',version:1},'*');
  }
  $('#exit').onclick=exit;
- $('#help').onclick=()=>modal('help','室内球场一角',(touch?'左手推摇杆移动，右手拖动转头。':'WASD 移动，拖动或用方向键环顾。按 R 复位，Esc 退出。')+'可切换原角度、篮下和边线回看。只复原单篮与近侧条带，虚线标出取景边界。校区据同组图判断，场线、尺寸和馆名待核。','继续漫游',()=>resume());
+ $('#help').onclick=()=>modal('help','体育馆球场',(touch?'左手推摇杆移动，右手拖动转头。':'WASD 移动，拖动或用方向键环顾。按 R 复位，Esc 退出。')+'1 至 3 切换单篮局部，4 回到低机位横看。两组取景独立，不能走到另一组。场线、间距与尺寸为估计，未确定馆内相对位置。','继续漫游',()=>resume());
  views.forEach((b,i)=>b.onclick=()=>view(i));
- $('#reset').onclick=()=>view(0);
+ $('#reset').onclick=()=>view(3);
  document.addEventListener('keydown',e=>{
     if(e.code==='Escape'){e.preventDefault();if(e.repeat)return}
     if(mode!=='active'){
@@ -720,8 +1051,8 @@ function boot(T){
     }
     if(e.altKey||e.metaKey||e.ctrlKey)return;
     if(e.code==='Escape'){exit();return}
-    if(e.code==='KeyR'){view(0);return}
-    if(/^Digit[123]$/.test(e.code)){view(+e.code.slice(-1)-1);return}
+    if(e.code==='KeyR'){view(3);return}
+    if(/^Digit[1234]$/.test(e.code)){view(+e.code.slice(-1)-1);return}
     if(!/^(Key[WASD]|ShiftLeft|ShiftRight|Arrow(Left|Right|Up|Down))$/.test(e.code))return;
     e.preventDefault();keys.add(e.code);request()
  });
@@ -748,8 +1079,8 @@ function boot(T){
  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(steer===e.pointerId){steer=null;knob.style.transform='';axis.x=axis.y=0}};
  window.addEventListener('resize',()=>{clear();resize=true;request()});
  window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();if(!document.hidden){dirty=true;request()}});
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();modal('lost','三维画面已暂停','图形环境已中断，重新打开即可回到原角度。','重新打开',()=>location.reload())});
- window.AB03=Object.freeze({snapshot:()=>({...p,eye:1.61,mode,touch,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,held:keys.size,steering:steer!==null,looking:!!look}),reset:()=>{if(mode==='active')view(0)},exit,
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();modal('lost','三维画面已暂停','图形环境已中断，重新打开即可回到横看视角。','重新打开',()=>location.reload())});
+ window.AB03=Object.freeze({snapshot:()=>({...p,eye:p.side?.91:1.61,mode,touch,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,held:keys.size,steering:steer!==null,looking:!!look}),reset:()=>{if(mode==='active')view(3)},exit,
     project:(x,y,z)=>room.project(x,y,z),check:(x,z)=>blocked(x,z),limits:()=>({bounds:bounds.slice(),obstacles:obstacles.map(o=>o.slice()),radius})});
  resume(true);
 }

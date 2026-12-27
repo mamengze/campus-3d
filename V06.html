@@ -61,6 +61,16 @@ dialog::backdrop{background:#23151375}dialog b{color:var(--cedar)}dialog h2{font
 @media(max-width:500px) and (orientation:landscape){#views button{min-width:35px;font-size:11px;padding-inline:3px}#home{padding-inline:6px}#home svg{display:none}#pad{width:76px;height:76px}.dock{max-width:calc(100% - 111px)}}
 @media(max-height:305px){.brand svg{display:none}#toast{font-size:11px}}
 @media(max-width:380px){.brand{padding:5px 7px}.brand strong{font-size:14px;letter-spacing:.02em}.brand svg{display:none}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.room-reading{display:contents}
+@media(max-height:520px){
+ #help[open]{display:flex;flex-direction:column;gap:8px;width:min(520px,94vw);max-width:94vw;max-height:calc(100dvh - 20px);padding:12px 17px;overflow:hidden}
+ #help .room-reading{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+ #help .room-reading:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+ #help :is(h1,h2){font-size:18px;line-height:1.4;margin:0 0 6px}
+ #help p{margin:0 0 8px}
+ #help p:last-child{margin-bottom:0}
+ #help > :last-child{flex:none;margin:0}
+}
 </style>
 </head><body>
 <canvas id="scene" aria-label="可自由行走的三维图书馆阅览区"></canvas>
@@ -80,11 +90,11 @@ dialog::backdrop{background:#23151375}dialog b{color:var(--cedar)}dialog h2{font
 <div id="pad" aria-label="左手移动摇杆"><i id="knob"></i><svg viewBox="0 0 100 100"><path d="m44 12 6-6 6 6m32 32 6 6-6 6M56 88l-6 6-6-6M12 56l-6-6 6-6"/></svg></div>
 <div id="toast" role="status" hidden></div></div>
 <div id="end" hidden><div><span class="seal">沧州幼儿师范高等专科学校</span><h1>已退出图书馆阅览区</h1><button data-act="enter">重新进入</button></div></div>
-<dialog id="help"><h2>图书馆阅览区</h2><p><b>走动与环顾</b>　电脑用 WASD 行走，按住 Shift 加快，拖动画面环顾。手机左手摇杆移动，右手拖动画面。</p>
+<dialog id="help"><div class="room-reading" role="region" aria-label="漫游说明" tabindex="0"><h2>图书馆阅览区</h2><p><b>走动与环顾</b>　电脑用 WASD 行走，按住 Shift 加快，拖动画面环顾。手机左手摇杆移动，右手拖动画面。</p>
 <p><b>观察位置</b>　点过道、桌侧、窗边或回望切换视角。复位 R 回到所选视角，回入口 H 会自动走回起点，移动或拖动可随时接管。Esc 退出。</p>
 <p><b>取景范围</b>　根据一张标注为“图书馆”的校内照片还原局部。只有过道正向有实景依据，桌椅数量、尺度和反向收边为估计。</p>
 <p>入口只代表本次漫游起点，未确定楼栋或楼层。门窗外无法通行。</p>
-<button data-act="resume">继续参观</button></dialog>
+</div><button autofocus data-act="resume">继续参观</button></dialog>
 <div id="load">正在准备阅览区…</div>
 <script type="text/plain" id="lib">Three.js r187
 The MIT License
@@ -743,7 +753,7 @@ function jump(k){
 }
 function action(name){
  controls.clear();
- if(name==='help'){abortPath();modal.showModal();return}
+ if(name==='help'){abortPath();modal.showModal();modal.querySelector('.room-reading').scrollTop=0;return}
  if(name==='resume'){modal.close();return}
  if(name==='exit'){
   if(!live)return;
