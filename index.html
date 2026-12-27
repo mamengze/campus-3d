@@ -2186,6 +2186,46 @@ body[data-w03].flying #map>canvas{pointer-events:auto}
 @media (max-width:650px) and (orientation:portrait) {
  #tour[data-point="north"] #map #tools, #tour[data-point="north"] #tools {display:flex;flex-direction:row;top:82px;bottom:auto;left:auto;right:9px;transform:none}
 }
+</style><style id="r053-t01">
+ dialog.n01map .nmInfo>div:has([data-nearby]){flex-wrap:wrap}
+ dialog.n01map .nmInfo>div>button[data-nearby]{flex:1 0 auto;max-width:100%;white-space:normal}
+ dialog.n01map .nmInfo>div>button[data-nearby]:focus-visible{outline-offset:-3px}
+ dialog.n01map .nmInfo>div:has([data-nearby]) button:not([data-nearby]){flex:1 0 auto}
+ dialog.n01map .nmInfo>div>button[data-nearby]{background:#15475b;color:white}
+ dialog.n01map .nmInfo>div>button[data-nearby]:is(:hover,:active){background:#11676b}
+
+@media(max-width:930px){
+ #a24load .s03tools{flex-wrap:wrap}
+ #a24load #s03panel{
+  box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+  padding-inline:max(12px,var(--u02-l)) max(12px,var(--u02-r));
+  padding-block:max(6px,var(--u02-t)) max(6px,var(--u02-b));gap:6px
+ }
+ #a24load #s03note{flex:none}
+ #a24load #s03list{min-height:58px}
+ dialog.n01map[open]{padding-inline:var(--u02-l) var(--u02-r)}
+ /* Anchor the overlay to the padded grid, below the actual search row. */
+ dialog.n01map[open] .nmResults{
+  grid-column:1/2;grid-row:2/-1;inset:0 0 auto;width:auto;
+  max-height:min(55dvh,100%);padding-bottom:10px
+ }
+ dialog.n01map .nmInfo{scroll-padding-block:8px;overflow-wrap:anywhere}
+ dialog.n01map .nmInfo>div{flex-wrap:wrap}
+ dialog.n01map .nmInfo>div>button{max-width:100%;white-space:normal}
+ dialog.n01map .nmInfo .touch-steps{grid-template-columns:minmax(0,1fr);padding-bottom:8px}
+ dialog.n01map .nmInfo .touch-steps button{min-height:44px;scroll-margin-block:3px}
+ dialog.n01map .nmInfo .touch-steps span{min-width:0}
+}
+@media(max-width:539px){
+ dialog.n01map[open] .nmInfo,dialog.n01map[open] .nmInfo:has(.touch-steps){
+  max-height:min(45dvh,calc(var(--nm-vh,100dvh) * .48))
+ }
+}
+@media(orientation:landscape) and (min-width:540px) and (max-width:930px){
+ dialog.n01map[open]{grid-template-columns:clamp(272px,48%,390px) minmax(0,1fr)}
+ dialog.n01map[open] .nmResults{max-height:100%}
+ dialog.n01map .nmInfo:has(.touch-steps)>div>button{white-space:normal;line-height:1.3}
+}
 </style></head>
 <body class="starting" data-space="gate">
   <header>
@@ -3716,7 +3756,30 @@ window.createCampusMap=({data,onClose})=>{
   draw();
  }
  function resize(){if(!dlg.open)return;w=c.clientWidth;h=c.clientHeight;const r=Math.min(2,devicePixelRatio);c.width=w*r;c.height=h*r;ctx.setTransform(r,0,0,r,0,0);fit()}
- new ResizeObserver(resize).observe(c);
+ 
+ // R053 T01: keep the chosen step inside its own scrollport.
+ function revealT01Step() {
+  if (!dlg.open || !list.hidden || innerWidth>930 || !info.clientHeight) return;
+  const b=info.querySelector('.touch-steps [aria-current="step"]');
+  if (!b || (b.dataset.n==='1' && !info.scrollTop && document.activeElement!==b)) return;
+  const top=info.getBoundingClientRect().top+info.clientTop;
+  const r=b.getBoundingClientRect(), gap=Math.min(8,Math.max(0,(info.clientHeight-r.height)/2));
+  const above=r.top-top-gap, below=r.bottom-top-info.clientHeight+gap;
+  if (above<0 || r.height>info.clientHeight) info.scrollTop+=above;
+  else if (below>0) info.scrollTop+=below;
+ }
+ new ResizeObserver(revealT01Step).observe(info);
+ info.addEventListener('click',e=>{
+  if(e.target.closest('.touch-steps button')) revealT01Step();
+ });
+new ResizeObserver(resize).observe(c);
+ function fitQuery53(){
+  if(dlg.open)input.placeholder=choosing?'搜索起点':input.clientWidth<180?'找楼':'找楼、快递、超市等'
+ }
+ new ResizeObserver(fitQuery53).observe(input);
+ window.addEventListener('campus22-phase',e=>{
+  if(e.detail==='failed'&&dlg.open&&route&&list.hidden&&campusStart.retryRoute53)render()
+ });
  function syncViewport(){
   if(!dlg.open)return;
   const vp=window.visualViewport;
@@ -4513,6 +4576,14 @@ const doors=[['qiushi','秋实餐厅东门','秋实东门|餐厅东门|食堂东
   (list.querySelector('button:not(:disabled)')||menu).focus({preventScroll:true})
  }
  info.addEventListener('focusin',()=>{if(!list.hidden)hide()});
+ function nearStopT03(p){
+  if(!p||p.sport||choosing||changingEnd||route||from||draft)return null;
+  const id=({minxing:'min-road',gongxing:'gong-road',xingjian:'court-road',track:'track-road',
+    'south-cross-west':'meal-road',round:'meal-road',courts:'court-road',stands:'track-road',
+    'scene-arch':'south',bridges:'before-midgate-west'})[p.id];
+  const stop=id&&find(id);
+  return stop&&selectable(stop)&&routes.some(r=>r.from===id)?stop:null
+ }
  function results(){list.hidden=false;menu.textContent='收起';list.replaceChildren();const norm=v=>v.normalize('NFKC').toLowerCase().replace(/\s/g,'');
   const available=choosing&&to?new Set(data.routes.filter(r=>r.to===to.id&&r.path?.length>1).map(r=>r.from)):null;
   const matches=points.filter(p=>(!(changingEnd||route)||selectable(p))&&(!choosing||canStart(p)&&p!==to)&&[p.name,p.id,isRoute23()?p.walkName||'':'',p.id==='peifeng'?'北区建筑':p.category||'',...sportSearch11.aliases(p),...byWord[p.id]||[]].some(v=>norm(v).includes(norm(input.value))));if(!choosing&&input.value.trim()){const score50=p=>norm(p.name)===norm(input.value)?2:sportSearch11.aliases(p).some(v=>norm(v)===norm(input.value))?1:0;matches.sort((a,b)=>score50(b)-score50(a))}if(choosing&&available)matches.sort((a,b)=>Number(available.has(b.id))-Number(available.has(a.id)));
@@ -4543,7 +4614,7 @@ const doors=[['qiushi','秋实餐厅东门','秋实东门|餐厅东门|食堂东
    b.dataset.sport=s.id;
    add(b,'small',campusStart.phase==='ready'?s.hint:'地图位置 · 仅供虚拟漫游')
   }
-  for(const p of lifeResults(matches)){if(!p.id){serviceResult(p);continue}const el=add(list,'button',p.name,()=>pick(p));el.dataset.point=p.id;if(available?.has(p.id))el.className='nmLinked';add(el,'small',(choosing&&to?(available.has(p.id)?'有示意线 · ':'未收录路线 · '):selectable(p)?'':'仅看位置 · ')+(p.id==='jingming'&&norm(input.value).includes('自习')?'两间自习室在相邻楼栋之间，点此查看。':B08stop(p)?'步行至'+B08stop(p):p.note||p.category||''))}
+  for(const p of lifeResults(matches)){if(!p.id){serviceResult(p);continue}const el=add(list,'button',p.name,()=>pick(p));el.dataset.point=p.id;if(available?.has(p.id))el.className='nmLinked';add(el,'small',(choosing&&to?(available.has(p.id)?'有示意线 · ':'未收录路线 · '):selectable(p)?'':nearStopT03(p)?'可选附近停点 · ':'仅看位置 · ')+(p.id==='jingming'&&norm(input.value).includes('自习')?'两间自习室在相邻楼栋之间，点此查看。':B08stop(p)?'步行至'+B08stop(p):p.note||p.category||''))}
   const B08key=gateKey23.replace(/·/g,'');
   if(B08key){
    for(const r of w06.rooms?.(input.value,isRoute23()||B08key.length<2,list.children.length>0)||[]){
@@ -4569,7 +4640,7 @@ const doors=[['qiushi','秋实餐厅东门','秋实东门|餐厅东门|食堂东
  const B08stop=B08p=>B08p.id==='chunhua'||B08p.id==='gym'?B08p.walkName:'';
  function pick(p,choice=null){if(route&&p===to){hide();return}picked06=choice;roomView=p.id==='jingming'&&input.value.includes('自习')?input.value.includes('北')?'jm-north':input.value.includes('南')?'jm-south':'jm-p03':'';
  if((changingEnd||route)&&!selectable(p))return;changingEnd=false;if(choosing&&(!canStart(p)||p===to))return;unknown=false;from=route=null;if(choosing)draft=p;else{to=p;draft=null}render();}
- function render(){points=choosing||changingEnd||route?roadPoints:basePoints;hide();info.replaceChildren();nav.select(route?route.from+'-'+route.to:null);delete info.dataset.current;input.placeholder=choosing?'搜索起点':innerWidth<620&&innerWidth>innerHeight?'找楼':'找楼、快递、超市等';input.setAttribute('aria-label',input.placeholder);
+ function render(){points=choosing||changingEnd||route?roadPoints:basePoints;hide();info.replaceChildren();nav.select(route?route.from+'-'+route.to:null);delete info.dataset.current;fitQuery53();input.setAttribute('aria-label',choosing?'搜索起点':'搜索地点');
   const match06=active06(),locationOnly=to&&(!selectable(to)||match06?.door);
   const title=add(info,'strong',route?[from.walkName||from.name,to.walkName||to.name].join(' → '):to?(choosing&&B08stop(to))||to.name:unknown?'未识别目的地，请重新选择':'沧州校区 · 步行地图');
   if(match06){
@@ -4579,7 +4650,16 @@ const doors=[['qiushi','秋实餐厅东门','秋实东门|餐厅东门|食堂东
   if(to&&!route&&!locationOnly)add(info,'small',draft?'请确认你所在的起点':!choosing&&B08stop(to)?'步行至'+B08stop(to)+'。未自动定位，请手选起点。':'未自动定位，请手选起点后查看路线。').className='origin-note';
   const actions=add(info,'div',''),btn=(t,f)=>add(actions,'button',t,f);
   function change(){choosing=true;draft=from=route=null;render();showChoices()}
-  if(from){btn('改起点',change);if(route){btn('看全程',()=>fit());if(campusStart.phase!=='failed'){let b=btn('三维看线',()=>{if(campusStart.phase!=='failed')close(true);else render()});b.id='see-line'}}}
+  if(from){btn('改起点',change);if(route){btn('看全程',()=>fit());if(campusStart.phase!=='failed'){let b=btn('三维看线',()=>{if(campusStart.phase!=='failed')close(true);else render()});b.id='see-line'}else if(campusStart.retryRoute53){
+    const full=window.campusA24?.fallback||window.campusDelivery22?.full48;
+    const b=btn(full?'重试完整包':'重试看线',()=>{
+      if(campusStart.phase!=='failed'||!campusStart.retryRoute53||!route||!dlg.open)return;
+      close(true);document.getElementById('retry22').click();
+    });
+    b.id='retry-route53';
+    const note=add(info,'small',full?'三维加载中断。可继续看地图，重试完整包会用更多流量。':'三维加载中断。可继续看地图，网络恢复后点“重试看线”。');
+    note.className='origin-note';note.setAttribute('role','status')
+   }}}
   else if(draft){btn('确认起点',()=>{from=draft;draft=null;choosing=false;route=data.routes.find(r=>r.from===from.id&&r.to===to.id&&r.path?.length>1)||null;render()});btn('重选',change)}
   else if(to?.sport){
    const s=to.sport;
@@ -4599,8 +4679,29 @@ const doors=[['qiushi','秋实餐厅东门','秋实东门|餐厅东门|食堂东
   }else if(to?.id==='north'&&campusStart.phase!=='failed'){
    btn('三维看北门',()=>close(false,'map-back'));
    add(info,'b','未收录路线，只能查看位置。').className='nmLocationOnly'
-  }else if(to?.id==='scene-arch'&&campusStart.phase!=='failed'){
-   btn('三维看南门',()=>close(false,'shot-arch'))
+  }else if(locationOnly&&!match06&&nearStopT03(to)){
+   const p=to,options=[nearStopT03(p)];
+   if(p.id==='bridges')options.push(find('before-midgate-east'));
+   if(p.id==='scene-arch'&&campusStart.phase!=='failed')btn('三维看南门',()=>close(false,'shot-arch'));
+   for(const stop of options){
+     if(!stop||!selectable(stop)||!routes.some(r=>r.from===stop.id))continue;
+     const go=btn('走到'+stop.name,()=>{
+       if(to!==p||!nearStopT03(p))return;
+       picked06=null;roomView='';to=stop;change()
+     });
+     go.dataset.nearby=stop.id;
+   }
+   if(p.id!=='scene-arch')btn(campusStart.phase==='failed'?'返回':'返回3D',close);
+   const limits={
+     'south-cross-west':'止于西外环路口，未延伸到横路尽头。',
+     round:'走到秋实与鹿鸣堂之间的横路，不进圆厅或连廊。',
+     track:'止于田径场北侧路边，不进场。',
+     courts:'止于行健楼与篮球场之间的路边，不进围网。',
+     stands:'止于看台北侧道路，不进看台。',
+     'scene-arch':'止于校内广场，不穿过校门。',
+     bridges:'两条路线都含楼梯，止于闸外，不连接北区。'
+   };
+   add(info,'b',limits[p.id]||'止于楼旁路边，不到楼门。').className='nmLocationOnly'
   }else if(locationOnly){btn(to.id==='west'&&campusStart.phase!=='failed'?'三维看西门':to.id==='courier-candidate'&&campusStart.phase!=='failed'?'三维看驿站':'返回3D',close);add(info,'b','未收录路线，只能查看位置。').className='nmLocationOnly'}
   else if(to){btn('手选起点',()=>{choosing=true;render();showChoices()})} else btn('选目的地',showChoices);
   if(!to&&!choosing&&!route)btn(changingEnd?'全部地点':'步行终点',()=>{changingEnd=!changingEnd;render();showChoices()});
@@ -4723,9 +4824,9 @@ by('quick-map').onclick=()=>walk.open(null);by('go-walk').onclick=()=>ui.open(ta
     const guard=setTimeout(resolve,400);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(guard);resolve()}))
   });
-  function fail(reason,retryScript=false){
+  let retryLine53=null; function fail(reason,retryScript=false){retryLine53=null;
     clearTimeout(slow);
-    canRetry=retryScript;
+    canRetry=retryScript;state.retryRoute53=!!retryScript;
     status.hidden=false;
     by('see-line')?.remove();
     message.textContent=reason;
@@ -4748,7 +4849,7 @@ by('quick-map').onclick=()=>walk.open(null);by('go-walk').onclick=()=>ui.open(ta
         }
         return
       }
-      port.pending=null;window.walk.open(null)
+      port.pending=null;window.walk.open(target.line&&target.from?target.to:null);if(canRetry&&target.line&&target.from&&target.to)retryLine53={serial:port.serial,from:target.from,to:target.to}
     }
   }
   function ready(){
@@ -4804,7 +4905,7 @@ by('quick-map').onclick=()=>walk.open(null);by('go-walk').onclick=()=>ui.open(ta
     e.preventDefault();
     if(state.phase!=='failed'||blocked())return;
     if(!canRetry){location.reload();return}
-    canRetry=false;delivery.retry();
+    const prev53=retryLine53,current53=port.pending;retryLine53=null;if(prev53&&port.serial===prev53.serial&&current53?.from===prev53.from&&current53.to===prev53.to&&!current53.shot)current53.line=true;canRetry=false;state.retryRoute53=false;delivery.retry();
     if(document.activeElement===retry)quick.focus({preventScroll:true});
     status.querySelectorAll('a').forEach(a=>a.hidden=true);
     quick.textContent='先用二维地图找楼';
