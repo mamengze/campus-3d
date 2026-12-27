@@ -1,8 +1,8 @@
 /* PH-20261227-VIEW-01 · 原生场景栏。机位和渲染由宿主维护。 */
 (() => {
   'use strict';
-  const uncertain = new Set(['north','west','south-1','south-2','opposite',
-    'courier-candidate','lake-candidate','axis-garden']); // I.map2d.uncertain
+  const uncertain = new Set(['west','south-1','south-2','opposite',
+    'lake-candidate','axis-garden']); // I.map2d.uncertain
   const paths = {
     home:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',
     left:'M15 6l-6 6 6 6', right:'M9 6l6 6-6 6',
@@ -155,7 +155,7 @@
       text.append(node('span','name',g.name),node('span','meta',compact&&g.placeId==='renhe'?'快递站·超市':info));
       b.append(picture(g,thumbnails[g.placeId]),text);
       b.disabled=!g.views.length;
-      if(compact&&g.placeId==='renhe')b.setAttribute('aria-label',g.name+'，快递站与两家超市候选，'+info);
+      if(compact&&g.placeId==='renhe')b.setAttribute('aria-label',g.name+'，快递站与两家待核超市，'+info);
       b.dataset.placeId=g.placeId;
       b.onclick=()=>select(g,g===current?viewId:g.placeId==='xingjian'&&g.views.some(v=>v.id==='shot-xingjian')?'shot-xingjian':g.views[0].id);
       cards.append(b);
