@@ -1831,6 +1831,21 @@ function mountU07(T,root){
  return api
 }
 // Controlled local excursion. The campus player stays at the original blue-strip point.
+// D21:stairs
+function d21Aim(a,r,pi,wrap,lerp){
+ const {length,total}=a.route,s=a.s,u=s-length,t=a.route.total-length;
+ if(a.dir<0){
+  const turn=lerp((u+.78)/2.56),end=lerp(1-s/Math.min(1.66,length*.82));
+  return [pi*.5*(1-turn)+wrap(a.origin.h-pi*.5)*end,-.176-.464*turn+(a.origin.pitch+.176)*end]
+ }
+ // Look obliquely up the south flight from the very first frame, before advancing.
+ const approach=Math.atan2(r.x-74.04,3.38+(r.z+61));
+ const lead=lerp((u+.46)/2.89),open=lerp((u-3.53)/(t-3.53));
+ const center=Math.atan2(109-r.x,r.z+57);
+ let yaw=-pi+approach*(1-lead)-.113*lead;
+ let pitch=.097+.161*lerp((u+2.7)/3.5)-.208*lerp((u-1.84)/2.4);
+ return [yaw+wrap(center-yaw)*open,pitch+(-.133-pitch)*open]
+}
 function setupU07({T,scene,hud,lens,p,clear,redraw,allowed}){
  const kit=scene.getObjectByName('U07_Podium')?.u07kit||mountU07(T,scene),entry=document.createElement('button'),panel=document.createElement('dialog');
  entry.id='u07-enter';entry.textContent='上看台';entry.hidden=true;
@@ -1849,10 +1864,11 @@ function setupU07({T,scene,hud,lens,p,clear,redraw,allowed}){
  '#u07 .u-hint{pointer-events:none;bottom:calc(var(--b) + 67px);left:50%;transform:translateX(-50%);padding:6px 12px;font-size:13px;white-space:nowrap}'+
  '@media(max-width:420px),(max-height:450px){#field #u07 button{font-size:13px;padding:0 10px}#u07 .u-top{padding:6px 10px}#u07 .u-top b{font-size:13px}#u07 small{font-size:11px}#u07 .u-hint{font-size:12px}}'+
  '@media(max-height:390px){#field #u07-enter{position:absolute;right:calc(100% + 8px);bottom:0}#u07 .u-hint{display:none}}'+
- '<\/style><div class="u-look" aria-label="拖动环顾"></div>'+
+ "#field #u07 .u-bar{bottom:max(14px,var(--b));padding:5px;gap:3px;max-width:calc(100vw - 12px);background:#0a283aed;border:1px solid #eef8fa39}#field #u07 .u-bar button{min-height:48px;min-width:54px;padding:0 13px;font-weight:600;touch-action:manipulation}#field #u07 .u-top{min-width:147px;overflow:hidden}#field #u07 .u-top:after{content:\"\";display:block;height:3px;position:absolute;bottom:0;left:0;width:var(--d21,0%);background:#ffd778}#field #u07 #u07-close{min-height:46px;min-width:72px;touch-action:manipulation}#field #u07 .u-hint{bottom:calc(var(--b) + 74px)}#field #u07 .u-look{user-select:none;-webkit-user-select:none}#field #u07 .u-bar button:active{background:#44657a}@media(max-width:420px),(max-height:440px){#field #u07 .u-bar button{font-size:13px;padding:0 9px;min-height:48px;min-width:55px}}@media(max-width:349px){#field #u07 .u-bar button{padding:0 6px;font-size:12px;min-width:50px}}@media(max-height:440px){#field #u07 .u-bar{left:auto;right:var(--r);bottom:var(--b);transform:none}#field #u07 .u-hint{display:none}#field #u07 .u-top{padding:6px 12px}#field #u07 .u-bar button{padding:0 11px}}@media(max-height:325px){#field #u07 .u-top small{display:none}#field #u07 .u-top{padding:10px 14px}#field #u07 .u-bar{padding:3px}}"+
+  '<\/style><div class="u-look" aria-label="拖动环顾"></div>'+
  '<div class="u-top"><b>看台前梯</b><small>虚拟往返 · 台阶尺寸为估算</small></div>'+
  '<button id="u07-close">回原位</button><div class="u-hint">点停下可环顾，按 W / S 自己走</div>'+
- '<div class="u-bar"><button id="u07-main">停下</button><button id="u07-back">原路下梯</button><button id="u07-face">看球场</button></div>';
+ '<div class="u-bar"><button id="u07-main">停下</button><button id="u07-back">原路下梯</button><button id="u07-face">看球场</button><button id="u07-roof">看顶棚</button></div>';
  hud.append(panel);
  const $=s=>panel.querySelector(s),main=$('#u07-main'),back=$('#u07-back'),face=$('#u07-face'),look=$('.u-look');
  const pi=Math.PI,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
@@ -1867,35 +1883,36 @@ function setupU07({T,scene,hud,lens,p,clear,redraw,allowed}){
  }
  function update(){
   const a=trip,r=a.route.sample(a.s),up=a.s>=a.route.total-1e-5;
-  a.feet=r;
-  $('b').textContent=up?'看台视角 · 南侧平台':r.stair?'看台前梯 · '+r.stair+' / 18':'场边蓝带 · 前梯';
+  a.feet=r;panel.style.setProperty('--d21',(100*r.stair/18).toFixed(1)+'%');
+  $('b').textContent=up?'看台视角 · 南侧平台':r.stair?'看台前梯 · '+r.stair+' / 18':'蓝带 · 南侧前梯';
   main.textContent=a.dir?'停下':up?'看中圈':'继续上梯';
   back.textContent=a.dir===-1?'下梯中':'原路下梯';
   face.textContent=up?(a.north?'看南弯':'看北弯'):'看球场';
-  $('.u-hint').textContent=up?'平台止步 · 拖动环顾或原路下梯':a.dir?'可随时停下 · 拖动环顾':(matchMedia('(pointer:coarse)').matches?'拖动环顾 · 点继续上梯':'按住 W / S 进退 · 仅沿前梯');
+  $('.u-hint').textContent=up?'平台止步 · 拖动环顾或原路下梯':a.dir?'拖动即停 · 松手后可继续':(matchMedia('(pointer:coarse)').matches?'已停下 · 拖动环顾':'按住 W / S 进退 · 仅沿前梯');
   hud.dataset.u07=JSON.stringify([r.x,r.y,r.z,r.stair,a.dir,a.yaw,a.pitch,a.s,a.route.total,r.eye]);
   redraw()
  }
  function enter(){
   sync();if(entry.hidden||trip)return;
   const origin={x:p.x,y:p.y,z:p.z,h:p.h,pitch:p.pitch};
-  clear();trip={origin,route:kit.path(origin),s:0,dir:1,yaw:p.h,pitch:p.pitch,manual:false,north:false,delay:.34};
+  clear();trip={origin,route:kit.path(origin),s:0,dir:1,yaw:p.h,pitch:p.pitch,manual:false,north:false,delay:.085};
+  const view=d21Aim(trip,trip.route.sample(0),pi,wrap,t=>clamp(t,0,1)**2*(3-2*clamp(t,0,1)));setCam(...view);
   panel.showModal();main.focus({preventScroll:true});update();more()
  }
  function close(){
   if(!trip)return;
-  cancelAnimationFrame(raf);raf=0;trip=null;last=0;drag=null;panel.close();delete hud.dataset.u07;
+  endDrag();touch=null;late=null;cancelAnimationFrame(raf);raf=0;trip=null;last=0;panel.close();delete hud.dataset.u07;
   sync();if(!entry.hidden)entry.focus({preventScroll:true});redraw()
  }
  function suspend(){
   if(!trip)return;
-  cancelAnimationFrame(raf);raf=0;last=0;trip.dir=0;trip.manual=false;drag=null;update()
+  endDrag();touch=null;late=null;cancelAnimationFrame(raf);raf=0;last=0;trip.dir=0;trip.manual=false;update()
  }
  function drive(d,manual=false){
   if(!trip)return;
-  const a=trip;if(d<0&&!a.s)return close();
+  endDrag();const a=trip;if(d<0&&!a.s)return close();
   if(d>0&&a.s>=a.route.total){setCam(Math.atan2(109-a.feet.x,a.feet.z+57),-.129);a.north=false;return update()}
-  a.delay=manual ? 0 : (a.lastDir&&a.lastDir!==d ? .56 : .13);
+  a.delay=manual ? 0 : (a.lastDir&&a.lastDir!==d ? .58 : .29);
   a.lastDir=d;a.dir=d;a.manual=manual;last=0;update();more()
  }
  function tick(now){
@@ -1908,16 +1925,9 @@ function setupU07({T,scene,hud,lens,p,clear,redraw,allowed}){
   a.lastDir=a.dir;
   if(a.delay>0)a.delay-=dt;
   else a.s=clamp(a.s+dt*a.dir*(u<-.3?1.64:1.16),0,total);
-  const bend=lerp((u+1.05)/1.56),r=a.route.sample(a.s);
-  let yaw=-pi*.5-bend*pi*.5,pt=-.174+.481*bend-.42*lerp((u-3.55)/2.25);
-  if(a.dir<0){
-   yaw+=pi;pt=-.20-.49*bend;
-   const approach=lerp(1-a.s/Math.min(1.55,length*.82));
-   yaw+=wrap(a.origin.h-pi*.5)*approach;pt+=(a.origin.pitch+.20)*approach
-  }
-  else yaw-=.054*lerp((u-3.8)/1.9)+1.416*lerp((u-5.1)/.95);
+   const r=a.route.sample(a.s),[yaw,pt]=d21Aim(a,r,pi,wrap,lerp);
   // Smooth only the view. The foot support remains the discrete tread below.
-  const k=1-Math.exp(-dt*10);
+  const k=1-Math.exp(-dt*(a.delay>0?6.8:10.5));
   setCam(a.yaw+wrap(yaw-a.yaw)*k,a.pitch+(pt-a.pitch)*k);
   if(a.s===0&&a.dir<0)return close();
   if(a.s>=total&&a.dir>0){
@@ -1928,7 +1938,7 @@ function setupU07({T,scene,hud,lens,p,clear,redraw,allowed}){
  function paint(){
   if(!trip)return false;
   const {feet:r,yaw,pitch}=trip;
-  lens.clearViewOffset();lens.fov=clamp(83/Math.sqrt(lens.aspect),66,100);
+  lens.clearViewOffset();lens.fov=clamp(89/Math.sqrt(lens.aspect),69,105);
   lens.position.set(r.x,r.eye,r.z);lens.lookAt(r.x+Math.sin(yaw),r.eye+Math.tan(pitch),r.z-Math.cos(yaw));lens.updateProjectionMatrix();return true
  }
  function keyboard(e){
@@ -1955,13 +1965,13 @@ function setupU07({T,scene,hud,lens,p,clear,redraw,allowed}){
   owner.addEventListener('pointermove',e=>{if(touch&&far(e))touch=null},true);
   owner.addEventListener('pointercancel',()=>touch=null,true);
   owner.addEventListener('pointerup',e=>{
-   if(!touch||e.pointerId!==touch.id||far(e))return;
+   if(!touch||e.pointerId!==touch.id||far(e)){touch=null;return}
    const tap=touch,{b,t}=tap;
    if(e.timeStamp-t>520||!b.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
    setTimeout(()=>{
     if(tap!==touch||document.hidden||!document.hasFocus()||!b.contains(document.elementFromPoint(tap.x,tap.y)))return;
     touch=null;late=tap;b.click()
-   },115)
+   },74)
   },true);
   owner.addEventListener('click',e=>{
    touch=null;
@@ -1976,14 +1986,19 @@ function setupU07({T,scene,hud,lens,p,clear,redraw,allowed}){
   setCam(Math.atan2(109-r.x,r.z-target),up?-.13:-.055);update()
  };
  $('#u07-close').onclick=close;panel.oncancel=e=>{e.preventDefault();close()};
- look.onpointerdown=e=>{if(drag||!trip)return;suspend();look.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}};
+ function endDrag(){const d=drag;drag=null;if(d&&look.hasPointerCapture(d.id))look.releasePointerCapture(d.id)}
+ $('#u07-roof').onclick=()=>{
+  suspend();const a=trip,r=a.feet,dx=76.41-r.x,dz=-67.75-r.z;
+  setCam(Math.atan2(dx,-dz),Math.atan2(7.93-r.eye,Math.min(8.56,Math.hypot(dx,dz))));update()
+ };
+ look.onpointerdown=e=>{if(drag||!trip||!e.isPrimary||e.button!==0)return;suspend();look.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}};
  look.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId||!trip)return;
-  const k=2.8/Math.max(440,innerHeight);
+  const k=2.55/Math.max(540,innerHeight);
   setCam(trip.yaw-(e.clientX-drag.x)*k,trip.pitch+(e.clientY-drag.y)*k);
   drag.x=e.clientX;drag.y=e.clientY;update()
  };
- look.onlostpointercapture=look.onpointercancel=look.onpointerup=()=>{drag=null};
+ look.onlostpointercapture=look.onpointercancel=look.onpointerup=e=>{if(drag?.id===e.pointerId)endDrag()};
  return {sync,paint,keyboard,close,suspend,get active(){return !!trip},kit}
 }
   const u07=setupU07({T,scene,hud,lens,p,clear,redraw:requestRender,allowed:()=>active&&stage==='walk'&&!courts.inside&&!auto&&!lookAtStop&&!p.drive&&!dialog.open&&!locations.open&&!indoors()&&!keys.size&&!pointers.size});

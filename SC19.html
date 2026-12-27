@@ -29,7 +29,13 @@ article h2{font-size:21px;font-weight:650;margin:0}article p{font-size:14px;line
 @media(max-height:420px){.location small{display:none}.location{padding:6px 12px}.touch #hint{bottom:66px;left:auto;right:0;transform:none;font-size:11px}.touch #stick{width:90px;height:90px;bottom:0}article{padding:16px}article p{margin:7px 0 11px;font-size:13px}}
 @media(max-height:355px){#hint{display:none}article{max-height:96vh;overflow:auto;touch-action:pan-y}article p{line-height:1.55}}
 @media(max-width:339px){.location{padding:7px}.location small{letter-spacing:0}.touch #views button{padding:0 6px}}
-</style></head>
+</style><style id="scTouch21">
+ @media(pointer:coarse){
+  html body.touch #views,html.touch #views,#ui #views,#ui nav.bar{gap:3px}
+  #ui #views button{min-width:44px;min-height:44px;touch-action:manipulation}
+  #ui #exit,#ui #reset,#ui #help{min-width:44px;min-height:44px}
+ }
+ </style></head>
 <body>
 <canvas id="view" tabindex="0" aria-label="学生社区架空通道，拖动画面环顾"></canvas>
 <div id="ui" hidden>
@@ -624,4 +630,43 @@ let hintTimer=0,sentReady=false,p={},keys=new Set(),axis={x:0,y:0},look=null,ste
  const b=document.querySelector('#okay'); b.disabled=false;b.hidden=false;b.textContent='重新加载';b.onclick=()=>location.reload();
 }
 })();
+</script><script>
+function tapRecovery21(){
+ const ui=document.querySelector('#ui'),screen=document.querySelector('#scene,#view');
+ let press=null,timer=0,recovered=null;
+ const touch=e=>e.pointerType==='touch'&&e.isPrimary;
+ const point=e=>({x:e.clientX,y:e.clientY,id:e.pointerId});
+ const length=(p,e)=>Math.hypot(p.x-e.clientX,p.y-e.clientY);
+ const cancel=()=>{clearTimeout(timer);press=recovered=null};
+ document.addEventListener('pointerdown',e=>{
+  cancel();
+  if(!touch(e)||e.target===screen)return;
+  const btn=e.target.closest('button');
+  if(btn&&ui.contains(btn)&&!btn.disabled)press={...point(e),btn,since:e.timeStamp};
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(press?.id===e.pointerId&&length(press,e)>9)press=null
+ },true);
+ document.addEventListener('pointerup',e=>{
+  if(!touch(e))return;
+  const p=press;press=null;
+  if(!p||e.pointerId!==p.id||length(p,e)>9||e.timeStamp-p.since>650)return;
+  const b=p.btn,hit=()=>b.contains(document.elementFromPoint(e.clientX,e.clientY));
+  if(!hit())return;
+  timer=setTimeout(()=>{
+   if(document.hidden||ui.hidden||b.disabled||!b.isConnected||!hit())return;
+   recovered={b,t:performance.now()};b.click()
+  },24)
+ },true);
+ document.addEventListener('click',e=>{
+  clearTimeout(timer);
+  if(e.isTrusted&&e.detail>0&&recovered&&recovered.b.contains(e.target)&&performance.now()-recovered.t<430){
+   e.preventDefault();e.stopImmediatePropagation();recovered=null
+  }
+ },true);
+ for(const k of ['pointercancel','keydown','visibilitychange'])document.addEventListener(k,cancel,true);
+ for(const k of ['blur','resize','pagehide'])window.addEventListener(k,cancel);
+}
+tapRecovery21();
+
 </script></body></html>

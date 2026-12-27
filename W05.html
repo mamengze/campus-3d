@@ -710,4 +710,43 @@ requestAnimationFrame(()=>{
 }catch(error){
  console.error(error);document.getElementById('problem').textContent='当前无法显示三维样间。请在支持 WebGL 2 的浏览器中重新打开。';
 }
+</script><script>
+function tapRecovery21(){
+ const ui=document.body,screen=document.querySelector('#room');
+ let press=null,timer=0,recovered=null;
+ const touch=e=>e.pointerType==='touch'&&e.isPrimary;
+ const point=e=>({x:e.clientX,y:e.clientY,id:e.pointerId});
+ const length=(p,e)=>Math.hypot(p.x-e.clientX,p.y-e.clientY);
+ const cancel=()=>{clearTimeout(timer);press=recovered=null};
+ document.addEventListener('pointerdown',e=>{
+  cancel();
+  if(!touch(e)||e.target===screen)return;
+  const btn=e.target.closest('#actions button,#dock button');
+  if(btn&&ui.contains(btn)&&!btn.disabled)press={...point(e),btn,since:e.timeStamp};
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(press?.id===e.pointerId&&length(press,e)>9)press=null
+ },true);
+ document.addEventListener('pointerup',e=>{
+  if(!touch(e))return;
+  const p=press;press=null;
+  if(!p||e.pointerId!==p.id||length(p,e)>9||e.timeStamp-p.since>650)return;
+  const b=p.btn,hit=()=>b.contains(document.elementFromPoint(e.clientX,e.clientY));
+  if(!hit())return;
+  timer=setTimeout(()=>{
+   if(document.hidden||ui.hidden||b.disabled||!b.isConnected||!hit())return;
+   recovered={b,t:performance.now()};b.click()
+  },24)
+ },true);
+ document.addEventListener('click',e=>{
+  clearTimeout(timer);
+  if(e.isTrusted&&e.detail>0&&recovered&&recovered.b.contains(e.target)&&performance.now()-recovered.t<430){
+   e.preventDefault();e.stopImmediatePropagation();recovered=null
+  }
+ },true);
+ for(const k of ['pointercancel','keydown','visibilitychange'])document.addEventListener(k,cancel,true);
+ for(const k of ['blur','resize','pagehide'])window.addEventListener(k,cancel);
+}
+tapRecovery21();
+
 </script></body></html>

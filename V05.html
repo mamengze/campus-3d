@@ -584,7 +584,7 @@ function stair(side){
 function htUpper(){
  const low=8.66,top=9.99,roof=13.48,A=7.53,B=6.11,R=1.92;
  const X=A-R,Z=B-R;
- const face='cfa471',porcelain='faf8f4',trim='acaaa6m';
+ const face='c39868',porcelain='f1efed',trim='acaaa6m';
  const line=(p,q,y,r,c)=>pipe([p[0],y,p[1]],[q[0],y,q[1]],r,c);
  const point=(p,y)=>[p[0],y,p[1]];
  function edge(p,q,l,h,c){quad(point(p,l),point(q,l),point(q,h),point(p,h),c)}
@@ -679,7 +679,7 @@ function htUpper(){
     panel(0,11.045,.061,16.8,2.21,'39393d');
     slab(0,12.039,1.37,16.8,2.55,'26282c');
     for(let k=-42;k<=42;k++){
-     box(k*.19,11.93,1.37,.039,.218,2.55,'5b5a5am');
+     box(k*.19,11.93,1.37,.039,.218,2.55,'3c3e42m');
      box(k*.19,11.82,1.37,.038,.015,2.55,'8c8c8em')
     }
    }
@@ -840,22 +840,36 @@ function shader(k){
     vec2 pool=vec2((fract(x/1.77+.5)-.5)*2.8,(abs(z)-7.15)*1.56);
     rgb+=vec3(.073,.078,.088)*spot(pool)-.037;
    }
-   if(y>13.4)rgb+=vec3(.074,.073,.082)*spot(vec2(x/5.7,z/5.7));
+   if(y>13.4)rgb+=vec3(.029,.031,.044)*spot(vec2(x/5.7,z/5.7));
+   if(y>5.14&&y<13.45){
+    float back=smoothstep(6.15,7.78,z);
+    float arc=1.-smoothstep(1.16,2.98,length(vec2(7.31-abs(x),6.06-abs(z))));
+    rgb*=1.-back*.183-.089*arc-.138*smoothstep(7.66,10.58,abs(x));
+    float edgeAO=exp(-abs(y-8.66)*4.12)*smoothstep(6.11,8.18,z);
+    rgb*=1.-.33*edgeAO;
+   }
+   if(z>5.97&&y>3.64&&y<6.39){
+    float shadowLift=clamp(.563*(4.47-x),0.,4.85);
+    float bandShadow=band(y-5.17-shadowLift,.854,.635);
+    rgb*=1.-.23*bandShadow*smoothstep(5.97,6.107,z)-.12*exp(-abs(y-5.13)*5.);
+   }
    if(y>3.615&&y<3.64)rgb+=vec3(.108,.128,.167);
    if(`+(k==='b'?'true':'false')+`){
-    float u=x+.42*(y-7.)+.59*(z-3.94), v=y+.032*x-.24*(z-3.94);
+    float u=x+.552*(y-7.)+.59*(z-3.94), v=y+.048*x-.24*(z-3.94);
     float pen=.035+.04*(z-3.94);
     float frame=band(u-1.99,2.21,.195)*band(v-7.58,1.79,.108);
     float mull=smoothstep(.048,.098+pen,abs(fract((u+.485)/1.23)-.50)*1.23);
     mull*=smoothstep(.032,.081+pen,abs(fract((v-.38)/2.39)-.5)*2.39);
-    float sheet=frame*(.13+.87*mull);
+    float sheet=frame*(.048+.952*mull);
     if(z<3.96&&soffit<.3){
      rgb=mix(rgb,vec3(.711,.65,.598)+vec3(.055,.073,.098)*spot(vec2((x+.62)/2.4,(y-8.)/2.5)),.61);
-     rgb+=vec3(.335,.294,.247)*sheet-.031;
+     rgb*=.97-.11*exp(-abs(x-4.48)*2.3);
+     rgb+=vec3(.373,.328,.282)*sheet-.04;
      rgb-=vec3(.16,.168,.169)*smoothstep(2.,5.5,-x);
     }
     if(soffit>.54){
-     rgb*=.83+.152*reach-.13*smoothstep(4.,6.11,z);
+     float join=min(abs(x-4.48),abs(x+4.48));
+     rgb*=.821+.168*reach-.16*smoothstep(4.,6.11,z)-.132*exp(-join*3.16);
      rgb+=vec3(.061,.038,.026)*frame;
     }
    }
@@ -881,12 +895,22 @@ function shader(k){
   `:k==='e'?`rgb=albedo;`:k==='g'?`
    float f=pow(1.-abs(dot(n,V)),3.);
    vec3 R=reflect(-V,n);
-   rgb=vec3(.62,.739,.777)+.165*smoothstep(.7,.84,sin(R.x*5.+R.y*2.));
-   alpha=.206+.456*f+.044*cos(st.y*7.);
+   // E21:V05 · grey low-iron balustrade in shade; thin grazing glints on the bends.
+   float upstairs=step(5.12,y);
+   float glint=smoothstep(.919,.994,sin(R.x*7.1+R.z*3.8+R.y*3.3));
+   vec3 prior=vec3(.62,.739,.777)+.165*smoothstep(.7,.84,sin(R.x*5.+R.y*2.));
+   vec3 tintGlass=vec3(.116,.144,.166)+vec3(.18,.186,.19)*glint+.087*f;
+   rgb=mix(prior,tintGlass,upstairs);
+   alpha=mix(.206+.456*f+.044*cos(st.y*7.),.178+.336*f+.026*cos(st.y*7.),upstairs);
   `:k==='u'?`
    vec3 R=reflect(-V,n);
    rgb=albedo*.65+vec3(.055,.068,.08)*smoothstep(-.09,.72,R.y)+.17*band(st.y-.54,.011,.001);
    rgb+=vec3(.054)*band(fract(5.*st.x+st.y)-.5,.048,.008);
+   if(y>5.11){
+    rgb*=vec3(.472,.423,.428);
+    rgb+=.083*band(fract(2.37*R.y+R.z*.37)-.5,.009,.007);
+    rgb+=.065*band(st.x-.07,.009,.004);
+   }
   `:k==='w'?`
    vec2 u=st;rgb=mix(vec3(.87,.908,.928),vec3(.59,.771,.888),u.y);
    if(u.y<.36){rgb=mix(vec3(.53,.642,.462),vec3(.92,.923,.89),smoothstep(.06,.36,u.y));}
@@ -940,6 +964,50 @@ const mirrorFragment=common+functions+`
   outc-=vec3(.068)*grout*clamp(2.8/dist,.21,1.);
   gl_FragColor=vec4(outc,1.);
  }`;
+function e21TapGuard(){
+ const ui=document.querySelector('#ui'),screen=document.querySelector('#scene,#view');
+ let slide=null,last=-Infinity,press=null,timer=0,recovered=null;
+ const touch=e=>e.pointerType==='touch'&&e.isPrimary;
+ const point=e=>({x:e.clientX,y:e.clientY,id:e.pointerId});
+ const length=(p,e)=>Math.hypot(p.x-e.clientX,p.y-e.clientY);
+ const cancel=()=>{clearTimeout(timer);slide=press=recovered=null;last=-Infinity};
+ document.addEventListener('pointerdown',e=>{
+  clearTimeout(timer);recovered=press=slide=null;
+  if(!touch(e)){last=-Infinity;return}
+  if(e.target===screen){slide=point(e);last=-Infinity;return}
+  const btn=e.target.closest('button');
+  if(btn&&ui.contains(btn)&&!btn.disabled&&performance.now()-last<550)press={...point(e),btn};
+  last=-Infinity
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(slide?.id===e.pointerId&&length(slide,e)>8)slide.moved=true;
+  if(press?.id===e.pointerId&&length(press,e)>9)press=null
+ },true);
+ document.addEventListener('pointerup',e=>{
+  if(!touch(e))return;
+  if(slide?.id===e.pointerId){
+   if(slide.moved||length(slide,e)>8)last=performance.now();
+   slide=null;return
+  }
+  const p=press;press=null;
+  if(!p||e.pointerId!==p.id||length(p,e)>9)return;
+  const b=p.btn,hit=()=>b.contains(document.elementFromPoint(e.clientX,e.clientY));
+  if(!hit())return;
+  timer=setTimeout(()=>{
+   if(document.hidden||ui.hidden||b.disabled||!b.isConnected||!hit())return;
+   recovered={b,t:performance.now()};b.click()
+  },75)
+ },true);
+ document.addEventListener('click',e=>{
+  clearTimeout(timer);
+  if(e.isTrusted&&e.detail>0&&recovered&&recovered.b.contains(e.target)&&performance.now()-recovered.t<430){
+   e.preventDefault();e.stopImmediatePropagation();recovered=null
+  }
+ },true);
+ for(const k of ['pointercancel','keydown','visibilitychange'])document.addEventListener(k,cancel,true);
+ for(const k of ['blur','resize','pagehide'])window.addEventListener(k,cancel);
+}
+e21TapGuard();
 function createScene(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.071,51),mirror=camera.clone();
