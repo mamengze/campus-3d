@@ -59,7 +59,7 @@
 </script>
 <script id="delivery22">
 if(location.hash==='#campus-ack22'&&location.protocol==='file:'){try{history.replaceState({...history.state,campusWelcome22:true},'',location.href.split('#')[0])}catch{}}
-globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>{if(name==='field.js'||name==='campus-mode15.js')name='r62/'+name;return "./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")}})({"wharf.html":"1a0ed1af33fd0757","field.js":"752b7cc55daec25d","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"f67b52c341fcd7e5","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140","r62/field.js":"6f6c1db844076711","r62/campus-mode15.js":"2eca48ffed931b56"});
+globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>{if(name==='field.js')name='r62/field-c5230fe809c670e6.js';else if(name==='campus-mode15.js')name='r62/'+name;return "./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")}})({"wharf.html":"1a0ed1af33fd0757","field.js":"752b7cc55daec25d","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"f67b52c341fcd7e5","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140","r62/field.js":"6f6c1db844076711","r62/field-c5230fe809c670e6.js":"c5230fe809c670e6","r62/campus-mode15.js":"2eca48ffed931b56"});
 (function delivery22(){
   /* A24:transport */
   const httpA24=/^https?:$/.test(location.protocol)&&!location.hash&&!location.search&&window.crypto?.subtle&&
@@ -5507,6 +5507,91 @@ by('quick-map').onclick=()=>walk.open(null);by('go-walk').onclick=()=>ui.open(ta
     try{
       globalThis.prepareCampusScene();
       delete globalThis.prepareCampusScene;
+      // Ground contact only. No collision, geometry, lighting preset, or route mutations.
+(() => {
+ const mount=globalThis.mountSurface30;
+ if(!mount)return;
+ globalThis.mountSurface30=function(T,root,scene,renderer,canvas,wake){
+  const parent=mount(T,root,scene,renderer,canvas,wake);
+  const names=/^(?:浅色铺地|路沿|暖绿草地|冷色路面|细花岗岩|蓝灰运动地面|AX04_(?:ash|graphite|pearl|warm|band|lawn|soil|trim)|FC07_(?:pearl|dark|warm|grass|verge|silver|rim)|LM_(?:Paving|Base)|P01_Paving|L01 · (?:road|deepgrass|green|sand|track|pale|seaCourt|cyanCourt|goldCourt)|FC01_(?:stone|slate|sand)|W01_stone|B0[467]_(?:LM_)?Pavers)$/;
+  const candidates=[],swap=[],cache=new WeakMap();
+  root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh&&names.test(o.material?.name))candidates.push(o)});
+  let active=true,texture=null,state='cold',last=0,wanted=false,queued=false;
+  const report=()=>({state,last,active,targets:candidates.length});
+  window.CampusGround68=Object.freeze({report,enable(on){active=!!on;wake()}});
+  async function init(){
+    state='loading';
+    try{
+      const packet=await new Promise((resolve,reject)=>{
+        const tag=document.createElement('script');
+        const cleanup=()=>{clearTimeout(id);delete window.acceptGround68;tag.remove()};
+        const fail=()=>{cleanup();reject(Error('missing field'))};
+        const id=setTimeout(fail,9000);
+        window.acceptGround68=code=>{cleanup();resolve(code)};
+        tag.onerror=fail;if(/^https?:$/.test(location.protocol)) tag.integrity='sha256-kpc/q7J+BSfUeIsbK4xyB0xzX7XjqfVEG8iX2x15XJc=';tag.src='./r62/ground-92973fabb27e0527.js';document.head.append(tag)
+      });
+      const zip=Uint8Array.from(atob(packet),c=>c.charCodeAt(0));
+      const stream=new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const a=new Uint8Array(await new Response(stream).arrayBuffer());
+      const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),v=>v.toString(16).padStart(2,'0')).join('');
+      if(a.length!==1280*1920||h!=='1859e2861a064acff1f08f828003974a9ea3cf2475f95a15f959705a29a49bc4')throw Error('mismatch');
+      texture=new T.DataTexture(a,1280,1920,T.RedFormat,T.UnsignedByteType);
+      texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter;
+      texture.generateMipmaps=true;texture.needsUpdate=true;state='ready';wake();
+    }catch(e){state='fallback'}
+  }
+  function shaded(m){
+    if(cache.has(m))return cache.get(m);
+    const c=m.clone(),key=m.customProgramCacheKey();
+    c.customProgramCacheKey=()=>key+'|ground68';c.onBeforeCompile=(s,r)=>{
+      m.onBeforeCompile(s,r);
+      const begin='#include <begin_vertex>', light='#include <lights_physical_fragment>';
+      if(!s.vertexShader.includes(begin)||!s.fragmentShader.includes(light))return;
+      s.uniforms.contact68={value:texture};
+      s.vertexShader='varying vec3 foot68;\n'+s.vertexShader.replace(begin,begin+'\n foot68=(modelMatrix*vec4(transformed,1.)).xyz;');
+      s.fragmentShader='varying vec3 foot68;\nuniform sampler2D contact68;\n'+s.fragmentShader.replace(light,`
+        {
+          vec2 uv68=(foot68.xz+vec2(160.,240.))/vec2(320.,480.);
+          float proximity=texture2D(contact68,uv68).r;
+          float up68=abs(cross(dFdx(foot68),dFdy(foot68)).y)/max(1.e-12,length(cross(dFdx(foot68),dFdy(foot68))));
+          float weight=smoothstep(.57,.94,up68)*(1.-smoothstep(.24,.58,abs(foot68.y)));
+          weight*=1.-smoothstep(38.,75.,distance(cameraPosition,foot68));
+          diffuseColor.rgb*=1.-vec3(.46,.425,.38)*weight*proximity;
+        }
+        `+light);
+    };
+    cache.set(m,c);return c;
+  }
+  return {...parent,
+    enable(on){active=!!on;parent.enable(on)},
+    before(camera,quality,snow,time){
+      parent.before(camera,quality,snow,time);last=0;
+      // The shader reaches zero at distance 75 and |ground y| >= .58.
+      // The high overview cannot show contact. Never spend the load timeout on its first draw.
+      wanted=active&&quality==='natural'&&camera.isPerspectiveCamera&&
+        (camera.parent||Math.abs(camera.position.y)<76);
+      if(!wanted)return;
+      if(state==='cold'&&!queued&&window.DecompressionStream){
+        queued=true;
+        setTimeout(()=>{
+          queued=false;
+          if(active&&wanted&&state==='cold')init();
+        },0);
+      }
+      if(!texture)return;
+      for(const o of candidates){
+        const m=o.material;
+        if(!o.visible||!o.parent?.visible||!m?.isMeshStandardMaterial||m.transparent)continue;
+        const next=shaded(m);swap.push(o,m);o.material=next;last++
+      }
+    },
+    after(){
+      while(swap.length){const m=swap.pop();swap.pop().material=m}
+      parent.after()
+    }
+  }
+ };
+})();
       await import('campus/viewer');
       ready()
     }catch(error){
@@ -5824,11 +5909,11 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
 </dialog>
 <script>
 (()=>{
- const rooms=[{"id":"CH18","name":"春华楼梯与扶梯","note":"固定梯步行 · 可乘扶梯","icon":"M4 32H12V25H19V18H26V11H36M4 23H8L23 7H29M18 34L34 18","src":"CH18.html","source":"20a3f43b3a720d2b26ca34678ff4558b23c7cbe4b91a9906e61abd5940370aff"},{"id":"LB18","name":"图书馆中庭","note":"知行楼 · 黄阶与回廊","icon":"M4 33V7H36V33M4 19H36M11 7V19M20 7V19M29 7V19M5 33H14V27H21V22H26M30 21V33H35","src":"LB18-c55008a83b998ed8.html","source":"c55008a83b998ed8ca0074d4bc133b1b72d9cbbf08d6bdc95976ab0923451201"},{"id":"AB01","name":"春华取餐区","note":"取餐窗、餐桌与过道","icon":"M4 33H36M7 33V9H33V33M7 15H33M4 25H36M15 15V25M25 15V25","src":"AB01.html","source":"80c0c898a341f1f41869092e8f07d4f0f5846758f64113d59c81d19b87fed7ef"},{"id":"V06","name":"图书馆阅览区","note":"窗侧桌椅 · 楼层待核","icon":"M4 8Q13 6 20 12Q27 6 36 8V31Q27 29 20 34Q13 29 4 31ZM20 12V34M9 15L15 17M9 21L15 23M25 17L31 15M25 23L31 21","src":"V06.html","source":"1cb97d176cb53b2fa3181182effdb8f7df8e6649bb1a843ad1230ccac4e9ce7a"},{"id":"EL18","name":"双梯前厅","note":"长台与双梯 · 楼栋待核","icon":"M4 33V11H17V33M10.5 11V33M23 33V11H36V33M29.5 11V33M4 33H36M8 7L11 4L14 7M26 4L29 7L32 4","src":"EL18.html","source":"6e5ff3703a4f1fd1fb02d3f319c5f5dce97502884377688855e8ca4b986a6049"},{"id":"LA18","name":"公共水房","note":"宿舍区 · 布局推定","icon":"M20 4Q8 19 8 24a12 12 0 0 0 24 0Q32 19 20 4ZM13 24Q13 30 20 31","src":"LA18.html","source":"8e9aaeb9a3a5996edf77a61dac989c46733a694244c5a6ca1f93ffd11ef49bad"},{"id":"W05","name":"宿舍样间","note":"房型示意 · 楼栋待核","icon":"M5 33V7M35 33V7M5 10H35M5 22H35M5 29H35M5 16H35M10 13H17M10 26H17M26 10V33M30 10V33M26 19H30M26 25H30","src":"W05.html","source":"4f516b6862856642c4decd3655265b789ad47cc7206aa276d603080989f92124"},{"id":"V05","name":"校史展厅","note":"沿革墙、折梯与弧廊","icon":"M4 32H36M5 27V8H34V17M10 14H22M10 19H17M12 29H19V25H25V21H31V17H36","src":"V05.html","source":"3bbecf3955bb0f8266fb32e67b971ca853e4d62fb8a2cd67c840228a2c5dbddc"},{"id":"U05","name":"普通教室","note":"讲台与课桌 · 楼栋待核","icon":"M5 21V7H35V21M5 16H35M5 31V23H17V31M23 31V23H35V31M5 27H17M23 27H35","src":"U05.html","source":"bb3ca179630cbf7ff0ea69a8d7459c47672a24de6e692add35ec96e1b422c927"},{"id":"AB02","name":"阶梯教室","note":"沿过道上行 · 座区局部","icon":"M3 31H10V25H18V19H26V13H36M3 26H7V21H15V15H23V9H30M11 32H36","src":"AB02.html","source":"8333490951e9f0adc85df451beda654e819dad82ca7ea6ab7e5596ebb94cf052"},{"id":"AB03","name":"体育馆内景","note":"球场横看 · 篮下与边线","icon":"M5 6H35V23H5ZM13 20H27V12H13ZM11 20H29M13 21L16 33H24L27 21M15 26H25M3 35H37","src":"AB03.html","source":"c2e1da8e41bc78d4a83c13b6696e2b4785a1d848998ba83c7d9c7284589b5a4e"},{"id":"IC19","name":"教学内廊","note":"窗廊与庭院 · 楼栋待核","icon":"M4 4H36V36H4ZM4 4L15 13H25L36 4M4 36L15 27H25L36 36M15 13V27M25 13V27M4 20H15M9 8V32","src":"IC19.html","source":"39abdfd069704c8b313bbb2ae0baaa8217e4e2b7382da80d489ae31288d9afec"},{"id":"OC19","name":"开敞连廊","note":"双侧栏杆 · 楼层待核","icon":"M3 6H37M6 6V34M34 6V34M6 33L16 23H24L34 33M6 21L16 19V23M34 21L24 19V23M11 20V28M29 20V28M6 6L16 14H24L34 6","src":"OC19.html","source":"10e06a4fec14ed930cf006090381d6f7585998ad83de43d1d1514a3cbac945bc"},{"id":"WA19","name":"宿舍洗面前室","note":"楼栋待核 · 比例推定","icon":"M4 20H36L33 29H7ZM12 29V36M28 29V36M23 20V10Q23 5 18 5T13 10V12H18M27 11H23M15 15V17","src":"WA19.html","source":"07c5948c87960c51deff5b6eff9ac642b68de43c4c53eedf78a2eb855c4c7740"},{"id":"SC19","name":"学生社区架空通道","note":"架空层 · 仅看外观","icon":"M3 35H37M5 35V6H35V35M5 15H35M10 35V21H30V35M16 21V35M24 21V35","src":"SC19.html","source":"c3223464b933ebdb2ba529981762156a421b3969848f9262c3207534d4ff4df0"},{"id":"BR19","name":"教学庭院砖廊","note":"砖柱与庭院 · 楼栋待核","icon":"M3 5H37V11H3ZM6 11V35H12V11M28 11V35H34V11M3 35H37M12 28H28M6 20H12M28 22H34","src":"BR19.html","source":"973a76302248608dce11839848ecc06a3f94415032df6b8e4ba198ee90319b18"},{"id":"CF19","name":"春华自选餐区","note":"三处局部 · 分别查看","icon":"M4 8V17Q9 24 14 17V8M9 8V34M32 34V7Q24 9 25 23H32M17 14Q27 19 17 26","src":"CF19.html","source":"74627b4dab9fb7fa8c8082c4447dfb119b770f6fa6af7062a43a7027b2799c89"},{"id":"BK19","name":"教学区图书角","note":"书角与设施 · 各自取景","icon":"M4 6H16L20 9L24 6H36V31H24L20 34L16 31H4ZM20 9V34M9 13H15M25 13H31M9 19H15M25 19H31","src":"BK19.html","source":"41e72baabcfa7be229f70f3310240cfe221346847178fb2a3226e299ca8b4f91"},{"id":"CW19","name":"春华餐厅其他档口","note":"两排六窗 · 独立查看","icon":"M4 35V14H36V35M3 12L7 5H33L37 12ZM3 26H37M14 14V26M26 14V26M9 30H30","src":"CW19.html","source":"0370360da380d493ab3a64e52ec05137b7381421badb48e10ea93cbfae2ef8e3"},{"name":"春华餐厅就餐大厅与档口","note":"蓝凳钢桌与十四窗 · 分区看样","icon":"M4 35V14H36V35M3 12L7 5H33L37 12ZM3 26H37M14 14V26M26 14V26M9 30H30","id":"CH21","src":"CH21.html","source":"886154a91d536337d18cacbac5d2d3a88086676a46f42ebbc337edd18af5392b"},{"id":"FX19","name":"校园公共设施","note":"五处局部 · 分别查看","icon":"M4 5H18V22H4ZM23 5H35V35H23ZM4 28H18V35H4ZM27 11H31M27 15H31M9 10H13M9 16H13","src":"FX19.html","source":"d4c46e785dd570da084f3d278afdd5185321693a7b5d47319d873d6ca2b6e52b"},{"id":"SK19","name":"玻璃采光顶旧影","note":"2024 建设期 · 楼属待核","icon":"M3 29H37L30 10H10ZM4 24H36M8 17H32M16 10L13 29M24 10L27 29M4 29V35M36 29V35","src":"SK19.html","source":"c5cc5804c2ef37b54d355c5bf526c3efe8c1a3cc4e738147ec906dcc2312300a"}], $=id=>document.getElementById(id), dialog=$('room11'), back=$('room11-back'), title=$('room11-title'), menu=$('room11-choices'), msg=$('room11-status');
+ const rooms=[{"id":"CH18","name":"春华楼梯与扶梯","note":"固定梯步行 · 可乘扶梯","icon":"M4 32H12V25H19V18H26V11H36M4 23H8L23 7H29M18 34L34 18","src":"CH18.html","source":"20a3f43b3a720d2b26ca34678ff4558b23c7cbe4b91a9906e61abd5940370aff"},{"id":"LB18","name":"图书馆中庭","note":"知行楼 · 黄阶与回廊","icon":"M4 33V7H36V33M4 19H36M11 7V19M20 7V19M29 7V19M5 33H14V27H21V22H26M30 21V33H35","src":"LB18-c55008a83b998ed8.html","source":"c55008a83b998ed8ca0074d4bc133b1b72d9cbbf08d6bdc95976ab0923451201"},{"id":"AB01","name":"春华取餐区","note":"取餐窗、餐桌与过道","icon":"M4 33H36M7 33V9H33V33M7 15H33M4 25H36M15 15V25M25 15V25","src":"AB01.html","source":"80c0c898a341f1f41869092e8f07d4f0f5846758f64113d59c81d19b87fed7ef"},{"id":"V06","name":"图书馆阅览区","note":"窗侧桌椅 · 楼层待核","icon":"M4 8Q13 6 20 12Q27 6 36 8V31Q27 29 20 34Q13 29 4 31ZM20 12V34M9 15L15 17M9 21L15 23M25 17L31 15M25 23L31 21","src":"V06.html","source":"1cb97d176cb53b2fa3181182effdb8f7df8e6649bb1a843ad1230ccac4e9ce7a"},{"id":"EL18","name":"双梯前厅","note":"长台与双梯 · 楼栋待核","icon":"M4 33V11H17V33M10.5 11V33M23 33V11H36V33M29.5 11V33M4 33H36M8 7L11 4L14 7M26 4L29 7L32 4","src":"EL18.html","source":"6e5ff3703a4f1fd1fb02d3f319c5f5dce97502884377688855e8ca4b986a6049"},{"id":"LA18","name":"公共水房","note":"宿舍区 · 布局推定","icon":"M20 4Q8 19 8 24a12 12 0 0 0 24 0Q32 19 20 4ZM13 24Q13 30 20 31","src":"LA18.html","source":"8e9aaeb9a3a5996edf77a61dac989c46733a694244c5a6ca1f93ffd11ef49bad"},{"id":"W05","name":"宿舍样间","note":"房型示意 · 楼栋待核","icon":"M5 33V7M35 33V7M5 10H35M5 22H35M5 29H35M5 16H35M10 13H17M10 26H17M26 10V33M30 10V33M26 19H30M26 25H30","src":"W05.html","source":"4f516b6862856642c4decd3655265b789ad47cc7206aa276d603080989f92124"},{"id":"V05","name":"校史展厅","note":"沿革墙、折梯与弧廊","icon":"M4 32H36M5 27V8H34V17M10 14H22M10 19H17M12 29H19V25H25V21H31V17H36","src":"V05-f1bd57de632a556e.html","source":"f1bd57de632a556e10d514d2f765f12f144790056b0c144244fa6e1a6825bc6d"},{"id":"U05","name":"普通教室","note":"讲台与课桌 · 楼栋待核","icon":"M5 21V7H35V21M5 16H35M5 31V23H17V31M23 31V23H35V31M5 27H17M23 27H35","src":"U05.html","source":"bb3ca179630cbf7ff0ea69a8d7459c47672a24de6e692add35ec96e1b422c927"},{"id":"AB02","name":"阶梯教室","note":"沿过道上行 · 座区局部","icon":"M3 31H10V25H18V19H26V13H36M3 26H7V21H15V15H23V9H30M11 32H36","src":"AB02.html","source":"8333490951e9f0adc85df451beda654e819dad82ca7ea6ab7e5596ebb94cf052"},{"id":"AB03","name":"体育馆内景","note":"球场横看 · 篮下与边线","icon":"M5 6H35V23H5ZM13 20H27V12H13ZM11 20H29M13 21L16 33H24L27 21M15 26H25M3 35H37","src":"AB03.html","source":"c2e1da8e41bc78d4a83c13b6696e2b4785a1d848998ba83c7d9c7284589b5a4e"},{"id":"IC19","name":"教学内廊","note":"窗廊与庭院 · 楼栋待核","icon":"M4 4H36V36H4ZM4 4L15 13H25L36 4M4 36L15 27H25L36 36M15 13V27M25 13V27M4 20H15M9 8V32","src":"IC19.html","source":"39abdfd069704c8b313bbb2ae0baaa8217e4e2b7382da80d489ae31288d9afec"},{"id":"OC19","name":"开敞连廊","note":"双侧栏杆 · 楼层待核","icon":"M3 6H37M6 6V34M34 6V34M6 33L16 23H24L34 33M6 21L16 19V23M34 21L24 19V23M11 20V28M29 20V28M6 6L16 14H24L34 6","src":"OC19.html","source":"10e06a4fec14ed930cf006090381d6f7585998ad83de43d1d1514a3cbac945bc"},{"id":"WA19","name":"宿舍洗面前室","note":"楼栋待核 · 比例推定","icon":"M4 20H36L33 29H7ZM12 29V36M28 29V36M23 20V10Q23 5 18 5T13 10V12H18M27 11H23M15 15V17","src":"WA19.html","source":"07c5948c87960c51deff5b6eff9ac642b68de43c4c53eedf78a2eb855c4c7740"},{"id":"SC19","name":"学生社区架空通道","note":"架空层 · 仅看外观","icon":"M3 35H37M5 35V6H35V35M5 15H35M10 35V21H30V35M16 21V35M24 21V35","src":"SC19.html","source":"c3223464b933ebdb2ba529981762156a421b3969848f9262c3207534d4ff4df0"},{"id":"BR19","name":"教学庭院砖廊","note":"砖柱与庭院 · 楼栋待核","icon":"M3 5H37V11H3ZM6 11V35H12V11M28 11V35H34V11M3 35H37M12 28H28M6 20H12M28 22H34","src":"BR19.html","source":"973a76302248608dce11839848ecc06a3f94415032df6b8e4ba198ee90319b18"},{"id":"CF19","name":"春华自选餐区","note":"三处局部 · 分别查看","icon":"M4 8V17Q9 24 14 17V8M9 8V34M32 34V7Q24 9 25 23H32M17 14Q27 19 17 26","src":"CF19.html","source":"74627b4dab9fb7fa8c8082c4447dfb119b770f6fa6af7062a43a7027b2799c89"},{"id":"BK19","name":"教学区图书角","note":"书角与设施 · 各自取景","icon":"M4 6H16L20 9L24 6H36V31H24L20 34L16 31H4ZM20 9V34M9 13H15M25 13H31M9 19H15M25 19H31","src":"BK19.html","source":"41e72baabcfa7be229f70f3310240cfe221346847178fb2a3226e299ca8b4f91"},{"id":"CW19","name":"春华餐厅其他档口","note":"两排六窗 · 独立查看","icon":"M4 35V14H36V35M3 12L7 5H33L37 12ZM3 26H37M14 14V26M26 14V26M9 30H30","src":"CW19.html","source":"0370360da380d493ab3a64e52ec05137b7381421badb48e10ea93cbfae2ef8e3"},{"name":"春华餐厅就餐大厅与档口","note":"蓝凳钢桌与十四窗 · 分区看样","icon":"M4 35V14H36V35M3 12L7 5H33L37 12ZM3 26H37M14 14V26M26 14V26M9 30H30","id":"CH21","src":"CH21.html","source":"886154a91d536337d18cacbac5d2d3a88086676a46f42ebbc337edd18af5392b"},{"id":"FX19","name":"校园公共设施","note":"五处局部 · 分别查看","icon":"M4 5H18V22H4ZM23 5H35V35H23ZM4 28H18V35H4ZM27 11H31M27 15H31M9 10H13M9 16H13","src":"FX19.html","source":"d4c46e785dd570da084f3d278afdd5185321693a7b5d47319d873d6ca2b6e52b"},{"id":"SK19","name":"玻璃采光顶旧影","note":"2024 建设期 · 楼属待核","icon":"M3 29H37L30 10H10ZM4 24H36M8 17H32M16 10L13 29M24 10L27 29M4 29V35M36 29V35","src":"SK19.html","source":"c5cc5804c2ef37b54d355c5bf526c3efe8c1a3cc4e738147ec906dcc2312300a"}], $=id=>document.getElementById(id), dialog=$('room11'), back=$('room11-back'), title=$('room11-title'), menu=$('room11-choices'), msg=$('room11-status');
  let frame=null,selected=null,origin=null,timer=null,lock=0;
  function backController23(){
  const key='campusReturn23';
- let active=null,popping=false;
+ let active=null,popping=false,forward70=null;
  function enter(kind,back){
   const parent24=kind==='g24'&&active?.kind==='finder'?active:null;
   if(active&&!parent24)leave(active.kind);
@@ -5837,6 +5922,11 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
  }
  function push(){
   if(!active||active.token||popping)return;
+  // A same-document Forward may already be on our old search-scene entry.
+  if(active.back===backFinder40&&forward70&&history.state?.[key]===forward70.token){
+   active.token=forward70.token;forward70=null;return
+  }
+  forward70=null;
   const token=Date.now()+'-'+Math.random().toString(36).slice(2);
   try{
    history.pushState({...history.state,[key]:token},'');
@@ -5847,13 +5937,27 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
   if(active?.kind!==kind)return;
   const current=active;active=current.parent24||null;
   if(!current.token||history.state?.[key]!==current.token)return;
+  if(current.back===backFinder40)forward70={token:current.token};
   popping=true;
   try{history.back()}catch{popping=false}
  }
  addEventListener('popstate',()=>{
   if(popping){popping=false;push();return}
+  if(!active&&forward70&&history.state?.[key]===forward70.token){
+   const a=forward70;
+   if(a.button?.isConnected&&a.host.open&&a.host.contains(a.button)&&
+      a.host.querySelector('input[type=search]')?.value===a.query)
+    openResult70(a.button,a.room,a.picker);
+   return
+  }
   if(!active?.token||history.state?.[key]===active.token)return;
   const current=active;active=current.parent24||null;
+  if(current.back===backFinder40&&mapReturn21&&(!frame||!menu23)){
+   const host=mapReturn21.host;
+   forward70={token:current.token,host,button:origin,room:mapReturn21.room,
+    query:host.querySelector('input[type=search]')?.value,
+    picker:frame?null:(document.activeElement?.dataset.room||mapReturn21.room)}
+  }
   current.back()
  });
  return {enter,leave}
@@ -6012,7 +6116,7 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
  }
 // 从二维检索结果打开独立片段。原地图保持打开，列表和搜索框不重建。
  let mapReturn21=null;
- const fromFinder40=()=>mapReturn21?.host.id==='finder';
+ const fromFinder40=()=>!!mapReturn21; // Keep one return entry for all three search hosts.
  // A change of room keeps the search result beneath the scene picker.
  function backFinder40(){
   if(!fromFinder40()||!dialog.open)return;
@@ -6020,16 +6124,20 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
   switchRoom(true);
   history23.enter("scene",backFinder40)
  }
- window.fragment21=(button,key)=>{
+ window.fragment21=(button,key)=>openResult70(button,key,null);
+ function openResult70(button,key,picker){
   const host=button?.closest('dialog.n01map[open],#finder[open],#a24load[open][data-s03]'),room=byID(key);
   if(!host||!button.isConnected||!room||dialog.open||document.hidden||
     [...document.querySelectorAll('dialog[open]')].some(x=>x!==host)||!button.getClientRects().length)return false;
   const list=button.closest('.nmResults,#matches,#s03list');
   if(!list||list.hidden)return false;
-  mapReturn21={host,list,top:list.scrollTop};
+  mapReturn21={host,list,top:list.scrollTop,room:key};
   origin=button;button.focus({preventScroll:true});
   window.dispatchEvent(new Event('pause-outdoors'));
-  dialog.showModal();launch(room);back.textContent='← 返回列表';
+  dialog.showModal();
+  if(picker){return20(picker);history23.enter('scene',backFinder40)}
+  else launch(room);
+  back.textContent='← 返回列表';
   return true
  };
  function restoreMap21(el,place){
@@ -6040,6 +6148,10 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
   else if(a.top<b.top)list.scrollTop-=Math.ceil(b.top-a.top);
   el.focus({preventScroll:true})
  }
+ // Browser key repeat can continue on the search row after the room closes.
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.repeat&&e.target.closest?.('.nmResults button[data-fragment],#matches button[data-fragment23],#s03list button[data-s03-room]'))e.preventDefault()
+ },true);
 
  function close(){
   const el=origin,place=mapReturn21;mapReturn21=null;reset();dialog.close();origin=null;
@@ -6100,6 +6212,18 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
   window.dispatchEvent(new Event('pause-outdoors'));dialog.showModal();if(r)launch(r);else open20(b)
  }
  // AB06: second fingertip on the ready-room switch only.
+ // Keep a one-finger drag between the two header controls out of browser navigation.
+ for(const btn of [back,origin23]){
+  let start70;
+  btn.addEventListener('touchstart',e=>{
+   start70=(dialog.dataset.ready&&e.touches.length===1)?e.touches[0]:null
+  },{passive:true});
+  btn.addEventListener('touchmove',e=>{
+   const t=e.touches[0];
+   if(!start70||e.touches.length!==1||t.identifier!==start70.identifier){start70=null;return}
+   if(e.cancelable&&Math.abs(t.clientX-start70.clientX)>Math.max(8,Math.abs(t.clientY-start70.clientY)))e.preventDefault()
+  },{passive:false})
+ }
  let finger=null,spent=null;
  function retireFinger(){
   if(!finger)return;
@@ -6113,7 +6237,7 @@ body #map #tour #g24-open{left:0;top:calc(100% - 44px)}
  }
  function hit(x,y){return back.contains(document.elementFromPoint(x,y))}
  function match(a,e){return Math.hypot(e.clientX-a.x,e.clientY-a.y)<=8&&hit(e.clientX,e.clientY)}
- dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.repeat)e.preventDefault()},true);
+ dialog.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Escape'||(e.key==='Enter'&&e.target.closest?.('button'))))e.preventDefault()},true);
  document.addEventListener('pointerdown',e=>{
   retireFinger();
   if(spent){spent.near=false;if(e.pointerId===spent.id)spent=null}
