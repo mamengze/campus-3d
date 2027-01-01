@@ -57,21 +57,56 @@
  document.addEventListener('freeze',reset)
 })();
 </script>
+<script src="./environment.js"></script>
+<script src="./clock.js"></script>
+<script src="./scene-link.js"></script>
 <script id="delivery22">
+window.demoFilm09=location.hostname==='127.0.0.1'&&location.port==='48212'&&location.search==='?demo=wait'&&!location.hash;
+window.filmHome09=!location.hash&&(!location.search||window.demoFilm09);
 if(location.hash==='#campus-ack22'&&location.protocol==='file:'){try{history.replaceState({...history.state,campusWelcome22:true},'',location.href.split('#')[0])}catch{}}
-globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>{if(name==='field.js')name='r62/field-6a335acb752de240.js';else if(name==='campus-mode15.js')name='r62/campus-mode15-e1bfc0f69f5cd746.js';return "./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")}})({"wharf.html":"1a0ed1af33fd0757","field.js":"752b7cc55daec25d","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"f67b52c341fcd7e5","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140","r62/field.js":"6f6c1db844076711","r62/field-c5230fe809c670e6.js":"c5230fe809c670e6","r62/campus-mode15.js":"2eca48ffed931b56","r62/campus-mode15-e1bfc0f69f5cd746.js":"e1bfc0f69f5cd746","r62/field-6a335acb752de240.js":"6a335acb752de240"});
+globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>{if(name==='field.js')name='r62/field-6a335acb752de240.js';else if(name==='campus-mode15.js')name='r62/campus-mode15-814df57d8723f74b.js';return "./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")}})({"wharf.html":"1a0ed1af33fd0757","field.js":"752b7cc55daec25d","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"f67b52c341fcd7e5","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140","r62/field.js":"6f6c1db844076711","r62/field-c5230fe809c670e6.js":"c5230fe809c670e6","r62/campus-mode15.js":"2eca48ffed931b56","r62/campus-mode15-814df57d8723f74b.js":"814df57d8723f74b","r62/field-6a335acb752de240.js":"6a335acb752de240"});
 (function delivery22(){
   /* A24:transport */
-  const httpA24=/^https?:$/.test(location.protocol)&&!location.hash&&!location.search&&window.crypto?.subtle&&
+  const httpA24=/^https?:$/.test(location.protocol)&&window.filmHome09&&window.crypto?.subtle&&
     window.AbortController&&window.DecompressionStream&&window.ReadableStream&&Blob.prototype.stream&&window.createImageBitmap&&
     typeof Response==='function'&&'body' in Response.prototype;
   let splitA24=null,failCount24=0;
   if(httpA24){try{new DecompressionStream('gzip');splitA24=(function transport(manifest){
  const memo=new Map(),bad=new Set(),pending48=new Set();
+ // Each slot contains a public immutable part, never a user's paths, state or choices.
+ // A hash check on every read makes old versions and incomplete writes safe misses.
+ const pocket=(innerWidth<=820||matchMedia('(pointer:coarse)').matches)&&!window.demoFilm09;
+ let shelf;
+ const slot=row=>new URL('./a24/verified-cache-'+manifest.primary.indexOf(row),location.href).href;
+ async function readPart(row){
+   try{
+     if(!shelf)shelf=caches.open('campus-verified-primary-v1').catch(()=>null);
+     const cache=await shelf;
+     if(!cache)return;
+     const hit=await cache.match(slot(row));
+     if(!hit||hit.headers.get('X-Campus-Part')!==row[0])return;
+     const b=await hit.arrayBuffer();
+     if(b.byteLength!==row[1])return;
+     const digest=await crypto.subtle.digest('SHA-256',b);
+     if(Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')===row[0])
+       return new Response(b)
+   }catch{}
+ }
+ async function keepPart(row,b){
+   try{
+     const store=await shelf;
+     if(store)await store.put(slot(row),new Response(b,{headers:{'X-Campus-Part':row[0],'Content-Type':'application/octet-stream'}}))
+   }catch{}
+ }
+ async function localPart(row){
+   let t;
+   try{return await Promise.race([readPart(row),new Promise(resolve=>{t=setTimeout(resolve,160)})])}
+   finally{clearTimeout(t)}
+ }
  const sum=a=>a.reduce((s,r)=>s+r[1],0);
  const counted55=new Map();
  function tally55(){
-   a.checked=Array.from(counted55.values()).reduce((s,n)=>s+n,0);
+   a.checked=Array.from(counted55.values()).reduce((s,n)=>s+n,0);window.dispatchEvent(new Event('campus09-bytes'));
    report()
  }
  function discard55(){
@@ -95,10 +130,14 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
      const controller=new AbortController();
      pending48.add(controller);
      let timer,idle55=false;
-     const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{idle55=true;controller.abort()},30000)};
+      const demo=window.demoFilm09&&hash===manifest.primary[0][0]&&!bad.has(hash);
+     const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{idle55=true;controller.abort()},demo?60000:30000)};
      try{
        arm();
-       const res=await fetch('./a24/'+hash+'.bin',{cache:bad.has(hash)?'reload':'default',signal:controller.signal});
+       const useShelf=primary&&pocket&&!bad.has(hash);
+       const prior=useShelf?await localPart(row):null;
+       if(controller.signal.aborted||!live49())throw Error('cancel55');
+       const res=prior||await fetch('./a24/'+hash+'.bin'+(demo?'?demo=wait':''),{cache:bad.has(hash)?'reload':'default',signal:controller.signal});
        if(!res.ok)throw Error('HTTP '+res.status);
        const r=res.body.getReader(),b=new Uint8Array(n);let pos=0;
        for(;;){
@@ -117,6 +156,8 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
        const decoded=await new Response(stream).arrayBuffer();
        if(controller.signal.aborted)throw Error('cancel55');
        if(primary&&live49()){counted55.set(hash,n);tally55()}
+       if(prior)performance.mark('a24-mobile-hit');
+       else if(primary&&pocket&&live49())void keepPart(row,b);
        bad.delete(hash);return decoded
      }catch(e){if(idle55)throw Error('idle55');throw e}
      finally{clearTimeout(timer);pending48.delete(controller)}
@@ -126,8 +167,20 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
  }
  async function run(rows,primary){
    let next=0,failed;
-   async function work(){
+   const firstVideo=primary && (innerWidth<=820||matchMedia('(pointer:coarse)').matches);
+   async function work(lane=0){
      while(!failed&&next<rows.length){
+       if(firstVideo){
+         // After a user selects the film, leave one download lane open until the video has a lead.
+         const video=document.getElementById('f09video');
+         const limit=lane===0?47:69;
+         for(let i=0;i<limit && video?.hasAttribute('src') && !video.ended && video.currentTime<5;i++){
+           if(!live49()||failed||next>=rows.length)return;
+           if(video.buffered.length&&video.buffered.end(0)-video.currentTime>=(lane===0?2.5:4.0))break;
+           await new Promise(resolve=>setTimeout(resolve,85));
+         }
+         if(failed||next>=rows.length)return;
+       }
        const row=rows[next++];
        const inherited55=primary&&memo.has(row[0]);
        try{
@@ -138,7 +191,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
        }catch(e){failed=true;throw e}
      }
    }
-   await Promise.all([work(),work(),work()]);
+   await Promise.all([work(0),work(1),work(2)]);
    if(failed)throw failed;
    const result={};
    for(const row of rows)(result[row[2]]??=[]).push(await memo.get(row[0]));
@@ -216,7 +269,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
    release(manifest.late);return buf;
  };
  return a
-})({"primary":[["5d65a8fc395e168ac8eb70fb10f30aa5b3d9f6dce7d4b91a6f4e423cf245c947",90961,"model"],["65a71bb86256e6cfb08a88b161dfcd3a9b65cc43e8f9324c499fd801b4027f9a",384965,"model"],["23df2ac9754393d0dbc7abf4cb08c77f78b67794e6dbc058d32324dd4fdae55b",427827,"model"],["1204b286e67690d193eb23a4ba91f8436e9523b0ac3654b50d40c0e91c290227",453529,"model"],["0bece89a17067b46ea33293baa36ec1320d3197e0259f272c73b67df9caa9804",424436,"model"],["38b4d08e5ae5230fd8adf31b8f3262120918723a79bd19289566f2eb93f91803",479636,"model"],["372aaaa95ede5ac115074c5bdbd15a659f9505a0282c4fe5cfff1b2d3aa730f8",87151,"model"],["559df8a5d6631f1736ac5aafe17c40ff702772ac10948831ee6e1c8407ae1060",237257,"script"],["7856aeac940bd3e8fcb7e20eb1ddaf24162dac9080c20472d65eb703aeca8e88",372456,"script"],["f633efcfc104c8fba6b1551dcbc8cfd2402b7e32ec11f950fae02ad3d01c2bf0",439246,"script"],["042c80bec780a24de38b378dbd16ad8daa828d84966d82a2f219f22b509abf4b",115432,"script"]],"late":[["f8952ce8ea4027aab95dba9704f44d1f5c2ffee8a520f0ebe120a4bc4b9e11f0",354996,"images"],["b13fd69f90427585ae1d150de0fcb35cc1ee779072c450ef0446417101b6aa9a",349189,"images"],["323e29cc5e86a37fb5df70876206bb26935315599087a0024437ea6a5ab41875",218540,"images"]]})}catch{}}
+})({"primary":[["5d65a8fc395e168ac8eb70fb10f30aa5b3d9f6dce7d4b91a6f4e423cf245c947",90961,"model"],["65a71bb86256e6cfb08a88b161dfcd3a9b65cc43e8f9324c499fd801b4027f9a",384965,"model"],["23df2ac9754393d0dbc7abf4cb08c77f78b67794e6dbc058d32324dd4fdae55b",427827,"model"],["1204b286e67690d193eb23a4ba91f8436e9523b0ac3654b50d40c0e91c290227",453529,"model"],["0bece89a17067b46ea33293baa36ec1320d3197e0259f272c73b67df9caa9804",424436,"model"],["38b4d08e5ae5230fd8adf31b8f3262120918723a79bd19289566f2eb93f91803",479636,"model"],["372aaaa95ede5ac115074c5bdbd15a659f9505a0282c4fe5cfff1b2d3aa730f8",87151,"model"],["559df8a5d6631f1736ac5aafe17c40ff702772ac10948831ee6e1c8407ae1060",237257,"script"],["7856aeac940bd3e8fcb7e20eb1ddaf24162dac9080c20472d65eb703aeca8e88",372456,"script"],["024c98720c1ea2d21744a2c54131a0544afc6b1fe1f3280852cb2a278779e231",516941,"script"],["614bb49691e56127e14ff1f16b83805672843487d74c6d6ad2655610571a89ce",159799,"script"]],"late":[["f8952ce8ea4027aab95dba9704f44d1f5c2ffee8a520f0ebe120a4bc4b9e11f0",354996,"images"],["b13fd69f90427585ae1d150de0fcb35cc1ee779072c450ef0446417101b6aa9a",349189,"images"],["323e29cc5e86a37fb5df70876206bb26935315599087a0024437ea6a5ab41875",218540,"images"]]})}catch{}}
 
   let job;
   function full48(){
@@ -246,7 +299,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
         const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',body));
         if(!active())return false;
         delivery.issue55='完整包校验未通过。';
-        if(Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('')!=='e1bfc0f69f5cd746f342fe77d93eb9e97c7926ac76d811949c86e66bdc314f3d')return false;
+        if(Array.from(digest,v=>v.toString(16).padStart(2,'0')).join('')!=='814df57d8723f74b71e509b3f4417046411fb4ddf6faca63b2921a32927aac77')return false;
         delivery.issue55='';
         const script=document.createElement('script');
         script.textContent=new TextDecoder('utf-8',{fatal:true}).decode(body);
@@ -269,7 +322,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
       if(this.full48)return job=full48();
       job=new Promise(resolve=>{
         const tag=document.createElement('script');
-        if(/^https?:$/.test(location.protocol))tag.integrity='sha256-4b/A9p9c10bzQv532T656Xx5Jqx22BGUnIbma9wxTz0=';
+        if(/^https?:$/.test(location.protocol))tag.integrity='sha256-gU31fYcj90tx5Qmz9EFwRkEftN32+spjspIaMpJ6rHc=';
         tag.src=globalThis.campusAsset38('campus-mode15.js');
         tag.async=true;
         function finish(ok){
@@ -285,7 +338,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
     }
   };
   window.addEventListener('campus22-enter',()=>{delivery.entered=true},{once:true});
-  if(/^https?:$/.test(location.protocol)&&!location.hash&&!location.search&&
+  if(/^https?:$/.test(location.protocol)&&window.filmHome09&&
      !document.hidden&&!navigator.connection?.saveData&&window.WebGL2RenderingContext){
     delivery.take()
   }
@@ -2524,12 +2577,233 @@ dialog[open][data-low49]>:not(.keyboard49){opacity:0!important;pointer-events:no
 }
 
 </style>
+<style id="film09style">
+/* Local film 09 • campus paper, blue-green ink, warm gold. */
+#f09welcome,#film09[hidden],#f09sky[hidden],#f09toast[hidden],#film09 [hidden]{display:none!important}
+html body #hello20[data-first]:not([data-f09info]){display:block;position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;box-shadow:none;color:#fff;background:#0d262d;overflow:auto}
+#f09welcome:focus,#film09:focus{outline:0}
+html body #hello20[data-first]:not([data-f09info])::backdrop{background:#0d262d}
+#hello20[data-first]:not([data-f09info])>:not(#f09welcome){display:none!important}
+#hello20[data-first]:not([data-f09info]) #f09welcome{display:flex!important;position:relative;isolation:isolate;min-height:100%;overflow:hidden;flex-direction:column;justify-content:space-between;gap:44px;
+ padding:max(env(safe-area-inset-top),clamp(22px,4.3vh,54px)) max(env(safe-area-inset-right),5.7vw) max(env(safe-area-inset-bottom),clamp(31px,6.4vh,90px)) max(env(safe-area-inset-left),5.7vw);
+ background:linear-gradient(180deg,#061a23b0,transparent 23%,transparent 45%,#071c217d 73%,#041720ef),linear-gradient(55deg,#071d24a8,transparent 51%),#173043 url("./poster.jpg") center 46%/cover no-repeat;
+ font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+#hello20[data-first] #f09welcome button,#film09 button,#f09sky button{box-sizing:border-box;appearance:none;font:600 15px/1.25 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.02em;cursor:pointer;border:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;min-height:44px;padding:0 15px;margin:0;color:#fff;transition:background .18s,color .18s,transform .18s;background:transparent;border-radius:9px;touch-action:manipulation}
+.f09nav,.f09links,#f09school,#f09actions,.f09state,#f09playbar,#f09controls,#f09top,#f09dock{display:flex;align-items:center}
+.f09nav{justify-content:space-between;gap:12px}
+#f09school{gap:13px;font:700 clamp(17px,1.7vw,25px)/1.35 STSong,SimSun,serif;letter-spacing:.055em;white-space:nowrap;text-shadow:0 2px 7px #021f2e8f}
+#f09school i{position:relative;display:block;width:clamp(43px,4.4vw,64px);aspect-ratio:1;overflow:hidden;border-radius:50%;background:#fff}
+#f09school i img{display:block;position:absolute;width:684%;height:109%;top:-.65%;left:-7%;max-width:none}
+#f09school small{display:block;margin-top:4px;color:#fff9e8;font:500 13px/1.35 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.17em}
+.f09links{gap:6px}
+html #hello20 #f09welcome .f09links button{border-radius:4px;text-shadow:0 1px 5px #102430e6;font-weight:500}
+html #hello20 #f09welcome .f09links svg{width:18px;height:18px}
+#f09eyebrow{font-size:14px;letter-spacing:.36em;color:#ffdb93;display:flex;gap:13px;align-items:center;font-weight:600}
+#f09eyebrow:before{content:'';width:46px;height:2px;background:#ffce78}
+#f09heading{font:700 clamp(50px,min(6vw,9vh),92px)/1.23 STSong,SimSun,serif;letter-spacing:.085em;margin:10px 0 clamp(20px,3.4vh,36px);color:#fff9ec;text-align:left;text-shadow:0 4px 21px #0c1c2366}
+#f09actions{gap:14px}
+html body #hello20 #f09actions button{min-height:54px;padding:0 27px;border-radius:12px;font-size:17px}
+html body #hello20 #f09actions #film22{color:#142f36;background:#ffd78a;box-shadow:0 4px 18px #12202526}
+#f09actions small{color:#524522;font-weight:500;font-size:13px;line-height:1.2;margin-left:1px;padding-left:10px;border-left:1px solid #97753780}
+html body #hello20 #f09actions #next20{width:auto;background:#122f3cd6;border:1px solid #ffffff9c;color:#fff}
+html body #hello20 #f09actions #next20 span{color:#ffdb92;display:inline;font-size:20px}
+.f09state{gap:10px;min-height:22px;margin-top:19px;font-size:14px;color:#f6f6ef}
+.f09state i{width:9px;height:9px;border-radius:100%;background:#ffcc6f;box-shadow:0 0 0 4px #ffcc6f25;margin:0 3px}
+#f09welcome[data-phase=ready] .f09state i{background:#92ecc2;box-shadow:0 0 0 4px #64deaa30}
+#f09welcome[data-phase=failed] .f09state i{background:#ff957c}
+#f09size{font-size:12px;opacity:.9}
+#film09{inset:0;position:fixed;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;overflow:hidden;color:white;background:#091d22;box-shadow:none;border-radius:0;box-sizing:border-box}
+#film09::backdrop{background:#091d22}
+#film09 video,#f09fade{display:block;width:100%;height:100%;object-fit:contain;background:#091d22}
+#f09fade{position:fixed;inset:0;z-index:2147483600;pointer-events:none}
+#f09playbar{position:absolute;bottom:0;left:0;right:0;justify-content:space-between;gap:10px;padding:54px max(env(safe-area-inset-right),3vw) max(env(safe-area-inset-bottom),20px) max(env(safe-area-inset-left),3vw);background:linear-gradient(transparent,#06131fc9);font:500 14px/1.45 "Microsoft YaHei","PingFang SC",sans-serif}
+#film09 button{border-radius:30px;background:#09222ca3;border:1px solid #ffffff73;color:white}
+#film09 #f09controls button{min-width:44px;padding:0;background:none;border:0}
+#film09 svg,#f09sky svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;width:20px;height:20px}
+#film09 #f09skip{min-width:135px}
+#f09clock{font:500 13px/1.3 Arial,sans-serif;letter-spacing:.06em;margin-left:9px;white-space:nowrap}
+#f09track{position:absolute;height:3px;bottom:max(4px,env(safe-area-inset-bottom));left:0;right:0;background:#ffffff36}
+#f09track i{display:block;height:100%;transform-origin:left center;transform:scaleX(0);background:#f9c774}
+#f09busy{margin-left:auto;color:#fff5e0;font-size:13px;letter-spacing:.04em;padding-right:14px}
+#f09busy.ok:before{content:'✓';margin-right:6px;color:#acffd9}
+#film09 #f09map{position:absolute;right:max(env(safe-area-inset-right),3vw);top:max(env(safe-area-inset-top),20px);font-size:13px;min-height:40px}
+#f09hold{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:72px 10px max(29px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#081d27ee);font:500 15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}
+#f09hold #f09stage{margin:0 auto 13px}
+#film09 #f09hold button{margin:0 5px;min-height:48px;padding:0 22px}
+#f09toast{position:fixed;z-index:500;top:17%;left:50%;transform:translateX(-50%);background:#0d313fed;padding:12px 20px;color:white;border-radius:12px;pointer-events:none}
+body.entry09-live:not(.in-field){display:block!important}
+body.entry09-live:not(.in-field)>header,body.entry09-live:not(.in-field) #map>#tour,body.entry09-live:not(.in-field) #map>#compass,body.entry09-live:not(.in-field) #map>#tools,body.entry09-live:not(.in-field) #map>#ports{display:none!important}
+body.entry09-live:not(.in-field) main,body.entry09-live:not(.in-field) #map{box-sizing:border-box;position:fixed!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;border:none!important;border-radius:0!important;max-height:none!important}
+#f09sky{position:fixed;inset:0;z-index:8;pointer-events:none;font:500 14px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;color:white}
+#f09sky button{pointer-events:auto}
+#f09top,#f09dock,#f09tip,#f09more{position:absolute;box-sizing:border-box;background:#0b2c39ed;border:1px solid #ffffff65;border-radius:14px;box-shadow:0 3px 14px #00151d26;backdrop-filter:blur(11px)}
+#f09top{top:max(17px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));padding:3px}
+#f09sky #f09top button{font-size:13px;padding:0 13px}
+#f09top svg{width:17px;height:17px;color:#ffdb92}
+#f09dock{right:max(20px,env(safe-area-inset-right));bottom:max(21px,env(safe-area-inset-bottom));padding:4px}
+#f09dock svg{stroke:#ffda8c}
+#f09tip{left:max(20px,env(safe-area-inset-left));bottom:max(21px,env(safe-area-inset-bottom));font-size:13px;padding:10px 16px;transition:opacity .3s}
+#f09sky.touched #f09tip{opacity:0}
+#f09sky #f09more{display:none}
+#film09[data-f09mode=end] video{background:#091d22 url('./night.jpg') center/contain no-repeat}
+#hello20 #f09welcome button:disabled,#film09 button:disabled,#f09sky button:disabled{opacity:.55;cursor:wait}
+#hello20 #f09welcome button:focus-visible,#film09 button:focus-visible,#f09sky button:focus-visible{outline:3px solid #ffcd71;outline-offset:4px}
+@media(hover:hover){
+ html #hello20 #f09welcome .f09links button:hover,#film09 button:hover,#film09 #f09controls button:hover,#f09sky button:hover{background:#ffffff2b}
+ html body #hello20 #f09actions #film22:hover{background:#ffe5b4}
+ html body #hello20 #f09actions #next20:hover,#f09sky #f09more:hover{background:#204854}
+}
+html #hello20 #f09welcome button:active,#film09 button:active,#f09sky button:active{transform:translateY(1px)}
+@media(max-width:890px){
+ .f09nav{flex-wrap:wrap}
+ .f09links{gap:0}
+ html #hello20 #f09welcome .f09links button{padding:0 9px;font-size:13px}
+ #f09sky #f09more{display:inline-flex;bottom:max(18px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));padding:0 17px;background:#0b2c39ef;min-height:48px}
+ #f09dock{display:none;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 55px);right:max(14px,env(safe-area-inset-right));padding:6px}
+ #f09sky.expanded #f09dock{display:grid;grid-template-columns:1fr 1fr}
+ #f09dock button{font-size:14px}
+ #f09sky #f09tip{left:13px;font-size:12px;padding:10px}
+ #f09top{top:max(12px,env(safe-area-inset-top));left:max(13px,env(safe-area-inset-left))}
+}
+@media(max-aspect-ratio:4/5){
+ #hello20[data-first]:not([data-f09info]) #f09welcome{background:linear-gradient(#09242cf0 0%,#0d2d37 16%,transparent 33%,transparent 42%,#09232b 65%,#061e28 100%),#0d2d37 url('./poster.jpg') center 33%/auto 52% no-repeat;gap:28px;padding: max(24px,env(safe-area-inset-top)) 6vw max(40px,calc(9vh + env(safe-area-inset-bottom)))}
+ .f09nav{flex-direction:column;align-items:flex-start;gap:10px}
+ .f09links{margin-left:-8px;flex-wrap:wrap}
+ #f09heading{font-size:clamp(41px,11.5vw,68px);margin:10px 0 22px}
+ #f09actions{gap:10px}
+ html body #hello20 #f09actions button{padding:0 15px;font-size:15px;min-height:50px}
+ #f09actions small{padding-left:7px;margin-left:0;font-size:12px}
+ .f09state{font-size:13px;gap:7px;flex-wrap:wrap}
+ #f09size{font-size:11px}
+ #f09playbar{padding:48px 4vw max(27px,env(safe-area-inset-bottom));flex-wrap:wrap}
+ #f09busy{position:absolute;left:0;right:0;bottom:calc(max(27px,env(safe-area-inset-bottom)) + 66px);text-align:center;padding:0}
+}
+@media(max-width:375px){
+ #f09school{font-size:15px;gap:9px}#f09school small{font-size:11px}
+ #f09clock{margin-left:2px;font-size:12px}
+ html body #hello20 #f09actions button{font-size:14px;padding:0 11px;gap:5px}
+ #film09 #f09skip{min-width:114px}
+}
+@media(max-height:520px){
+ #hello20[data-first]:not([data-f09info]) #f09welcome{gap:16px;padding:12px 4vw 17px}
+ #f09school{font-size:15px;gap:9px}#f09school i{width:36px}#f09school small{font-size:11px}
+ #f09heading{font-size:38px;margin:2px 0 10px}
+ #f09eyebrow{font-size:12px}
+ html body #hello20 #f09actions button{font-size:14px;padding:0 16px;min-height:44px}
+ .f09state{margin-top:9px;font-size:12px}
+ #f09playbar{padding-block:25px max(8px,env(safe-area-inset-bottom))}
+ #film09 #f09map{top:max(8px,env(safe-area-inset-top))}
+ #f09top{top:6px}
+}
+@media(prefers-reduced-motion:reduce){#f09welcome *,#film09 *,#f09sky *{transition:none!important;animation:none!important}}
+body.entry09-live #map #scenePanel,body.entry09-live #map #labels,body.entry09-live:not(.f09-labels) #map #u3-pins{display:none!important}
+#f09sky #f09dock{width:auto;height:auto;flex-direction:row;gap:2px;max-width:calc(100vw - 24px);overflow:visible;margin:0}
+#f09sky #f09dock button{gap:7px;padding:0 14px;font-size:14px}
+#f09sky #f09top button[aria-pressed=true]{background:#ffffff21}
+#f09sky #f09top button+button{box-shadow:-1px 0 0 #ffffff28;border-radius:0 8px 8px 0}
+#hello20[data-first] #f09welcome #f09actions button{min-height:52px;font-size:17px;padding:0 24px}
+#hello20[data-first] #f09welcome .f09links button{font-size:15px;padding:0 12px}
+#f09sky #f09tip,#f09sky #f09top,#f09sky #f09dock{transition:opacity .26s}
+body:has(#f09fade) #f09sky {opacity:0}
+#f09sky{transition:opacity .45s}
+#film09 button:focus-visible,#hello20 #f09welcome button:focus-visible{outline-width:2px;outline-offset:3px}
+@media(max-width:790px),(max-height:520px){
+ #hello20[data-first] #f09welcome #f09actions button{min-height:46px;font-size:15px;padding:0 15px}
+ #hello20[data-first] #f09welcome .f09links button{font-size:13px;padding:0 8px}
+ #f09sky #f09top button{padding:0 10px;font-size:13px}
+}
+@media(max-width:380px){
+ #hello20[data-first] #f09welcome #f09actions button{padding:0 10px;gap:5px;font-size:14px}
+ #f09sky #f09top button{padding:0 8px;font-size:12px}
+}
+
+#f09sky #f09dock{bottom:max(19px,env(safe-area-inset-bottom))}
+#film09 #f09playbar,#film09 #f09map {transition:opacity .4s ease}
+#film09.f09-clean #f09playbar,#film09.f09-clean #f09map{opacity:0}
+
+
+#f09prepare{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;display:flex;gap:12px;background:#0e2935ed;color:#fff9ea;font:500 15px/1.4 'Microsoft YaHei',sans-serif;letter-spacing:.06em;padding:14px 22px;border-radius:30px;white-space:nowrap}
+#f09prepare:before{content:'';display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #ffd78455;border-top-color:#ffd784;animation:rotation09 1s linear infinite}
+@keyframes rotation09{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#f09prepare:before{animation:none}}
+
+/* Film end. The last frame remains undisturbed while the model boots. */
+#film09 #f09night{position:absolute;inset:0;width:100%;height:100%;background:#08172a;object-fit:contain}
+#film09:is([data-f09mode=end],[data-f09mode=direct]):not(.f09-show) #f09map{visibility:hidden}
+#film09.f09-show #f09hold{padding:45px 162px max(16px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:linear-gradient(transparent,#021022d9 68%);display:flex;align-items:center;justify-content:space-between;gap:10px}
+#film09.f09-show #f09stage{display:flex;align-items:center;gap:12px;margin:0;text-shadow:0 1px 5px #001020;font-size:14px;text-align:left}
+#film09.f09-show #f09map{top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));min-height:44px;padding:0 22px;font-size:15px}
+#film09.f09-show #f09hold button{min-height:44px;font-size:14px;padding:0 16px}
+#film09.f09-long #f09map,#film09 #f09retry{background:#ffda8c;color:#142c3d;border-color:#ffda8c}
+#film09.f09-slow #f09stage:before{content:'';width:8px;height:8px;flex-shrink:0;border-radius:100%;background:#ffdb92;box-shadow:0 0 8px #ffc562;animation:f09breathe 2.9s ease-in-out infinite}
+@keyframes f09breathe{50%{opacity:.48}}
+@media(max-width:850px){
+ #film09.f09-show #f09hold{display:block;padding:45px 8px max(16px,env(safe-area-inset-bottom)) 8px;text-align:left}
+ #film09.f09-show #f09stage{justify-content:center;margin:0 0 15px;font-size:13px}
+ #film09.f09-show #f09hold button,#film09.f09-show #f09map{padding:0 11px;margin:0 3px;font-size:13px}
+ #film09.f09-show #f09map{right:max(8px,env(safe-area-inset-right))}
+}
+@media(max-width:350px){#film09.f09-show #f09hold button,#film09.f09-show #f09map{padding:0 8px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#film09.f09-slow #f09stage:before{animation:none}}
+
+
+</style>
+<link rel="stylesheet" href="./scenery.css">
+<style>
+#film09.f09-clean #f09playbar,#film09.f09-clean #f09map,
+#film09.f09-clean #f09playbar *{pointer-events:none!important}
+#film09 #f09map{min-height:44px;min-width:44px}
+#film09 #f09prepare{pointer-events:none;box-sizing:border-box;max-width:calc(100vw - 24px);white-space:normal;line-height:1.45}
+#film09 #f09prepare:before{flex:none}
+#film09 button,#f09sky button,#f09welcome button{touch-action:manipulation}
+body:has(#f09fade) #f09sky button{pointer-events:none!important}
+@media(max-width:430px){
+ #film09 #f09controls{gap:0}
+ #film09 #f09clock{font-size:12px;letter-spacing:.01em;margin-left:3px}
+ #film09 #f09playbar{gap:4px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ #film09 #f09skip{min-width:106px;padding-inline:13px;font-size:14px}
+ #film09 #f09prepare{font-size:14px;padding:12px 18px}
+ #film09 #f09map{padding-inline:16px}
+}
+@media(max-width:360px){
+ #hello20[data-first]:not([data-f09info]) #f09welcome{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ #hello20[data-first] #f09welcome #f09actions button{padding-inline:8px}
+ #f09actions{gap:7px}
+ #f09actions small{padding-left:5px}
+ #f09welcome #f09actions #next20 span{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #hello20[data-first]:not([data-f09info]) #f09welcome{padding:max(10px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));gap:10px}
+ #f09sky #f09top{top:max(6px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+ #film09 #f09skip{min-width:114px;padding-inline:14px}
+ #film09 #f09controls{gap:0}
+ #film09 #f09busy{padding-right:0;font-size:12px}
+ #film09 #f09playbar{gap:6px}
+ #film09.f09-show #f09hold{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+}
+@media(max-width:640px) and (orientation:landscape){
+ .f09nav{gap:4px}
+ #hello20[data-first] #f09welcome .f09links button{padding:0 6px}
+ #f09school{font-size:14px}
+ #film09 #f09busy{position:absolute;left:0;right:0;text-align:center;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 51px)}
+}
+@media (max-aspect-ratio:4/5){
+ #film09 #f09video{background:linear-gradient(#091c25,#0e2d38 47%,#071c26)}
+ #film09[data-f09mode=play] #f09prepare{top:calc(50% - 28.125vw - 39px)}
+}
+@media(max-width:890px){
+ #f09sky #f09dock{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 57px);right:max(14px,env(safe-area-inset-right))}
+ #f09sky.expanded #f09dock{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #f09sky #f09dock button{min-width:0;font-size:14px;padding:0 11px}
+}
+
+</style>
 </head>
 <body class="starting" data-space="gate">
   <header>
     <svg class="gate" viewBox="0 0 46 30" aria-hidden="true"><path d="M2 27h42M3 24V13h7m26 0h7v11M10 24V4h26v20M9 1h28M10 10h26M16 24v-7q7-6 14 0v7"/></svg>
     <div class="brand"><h1><button id="about-open" aria-haspopup="dialog" aria-controls="about" title="作品说明与手机自测" aria-label="沧州校区导览，作品说明与手机自测"><strong>沧州<b id="brand-loc">校区</b>导览</strong><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5M10 5.8v.25"/></svg></button></h1><span>沧州幼儿师范高等专科学校</span></div>
-    <select id="quality" disabled aria-label="光影画质" title="切换光影画质"><option value="natural">自然光</option><option value="original">原光照</option><option value="lite">轻量</option></select>
+    <select id="quality" disabled aria-label="光影画质" title="切换光影画质"><option value="natural">清晰</option><option value="original">均衡</option><option value="lite">轻量</option></select>
     <div id="light" class="switch" role="group" aria-label="光照">
       <button data-light="day" aria-pressed="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>日光</button>
       <button data-light="golden" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M6 20h12M7 16a5 5 0 0 1 10 0M12 4v3M3 8l2 2M21 8l-2 2"/></svg>傍晚</button>
@@ -2763,7 +3037,7 @@ header{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(var(--spa
   <div class="switch" role="group" aria-label="说明栏目"><button aria-pressed="true" id="story-tab">作品说明</button><button aria-pressed="false" id="device-tab">手机自测</button></div>
   <article id="story" tabindex="0">
    <p>从校名石广场去敦行楼，可以在首页点“3D 导航”，搜索并选择“敦行楼”。点“手选起点”，选“校名石广场”，再点“确认起点”。点“三维看线”就能看到蓝色步行路线。网页不会自动定位。</p>
-   <p class="hints">自动模式按北京时间在 12 月至次年 2 月显示雪景，其余月份显示晴天。可手动切换，画面不反映实时天气。</p>
+   <p class="hints">点击当前景色切换四季和时段。开启跟随现实时间后，按北京时间与沧州日照估算选景。晨昏共用傍晚，景色不反映实时天气。</p>
    <p class="hints">地图只示意相对位置。兴沧路两处中门暂用编号区分，过桥路线画到北渠路口。请按现场标识通行。</p>
    <h2>一座花园是怎么改出来的</h2>
    <figure><img id="story-img" data-src="./garden-after.jpg" width="1084" height="680" style="height:auto" alt="知行楼北侧，环形园路与中轴步道"><button id="story-flip" aria-pressed="false">看修改前</button><figcaption id="story-caption">修改后 · 环路、斜径和中间的双步道</figcaption></figure>
@@ -3371,15 +3645,15 @@ function mount(auto,replaying=false){
 function playAgain(){
  if(host?.current()&&!run&&!modal()&&!document.hidden){port.cancel();mount(true,true)}
 }
-replay.onclick=playAgain;pass.onclick=skip;
+replay.onclick=()=>window.campusFilm09?window.campusFilm09.rewatch():playAgain();pass.onclick=skip;
 function landing22(){
- let pending= !direct&&!location.search&&!back;
+ let pending=window.filmHome09&&!back;
  let landing=pending;
   let holdA24=false;
  const absorb=()=>{if(landing)body.dataset.entry22='waiting'};
  const safe=()=>!document.hidden&&!document.querySelector('dialog[open]:not(#hello20)');
  function finish(){
-   if(holdA24||!landing||run||!safe())return;
+   if(pending||holdA24||!landing||run||!safe())return;
    if(failed()){body.dataset.entry22='failed';return}
    if(window.campusStart.phase!=='ready'||!host)return;
    if(!host.current()){
@@ -3411,6 +3685,11 @@ function landing22(){
    if(!pending)return;
    pending=false;remember();
    holdA24=false;
+   if((choice==='film'||choice==='direct') && window.campusFilm09?.enabled()){
+      landing=false;unpark();delete body.dataset.entry22;
+      window.campusFilm09.begin(choice);
+      window.dispatchEvent(new Event('campus22-enter'));return
+   }
    if(choice==='direct')port.entry.showA24?.();
    if(choice==='film'&&!failed()){
      landing=false;delete body.dataset.entry22;
@@ -3462,7 +3741,7 @@ window.addEventListener('blur',leave);
 window.addEventListener('pagehide',()=>stop('pagehide'));
 window.addEventListener('hashchange',()=>{if(location.hash)stop('hash')});
 reduce.addEventListener?.('change',()=>{if(reduce.matches&&run?.gate)stop('reduced',true)});
-if(!direct&&!back&&!!location.search&&(['replay','welcome'].includes(request)||!(visited()||history.state?.campusVisited))){
+if(!window.demoFilm09&&!direct&&!back&&!!location.search&&(['replay','welcome'].includes(request)||!(visited()||history.state?.campusVisited))){
  mount(request!=='welcome',request==='replay')
 }
 })();
@@ -3651,6 +3930,523 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
 <div role="status" aria-live="polite" id="fb20"></div>
 <div class="entry37"><button id="next20" type="button" autofocus>进入校园 <span aria-hidden="true">→</span></button><button id="inside37" type="button" aria-haspopup="dialog" aria-controls="room11" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 21h20M5 21V4h14v17M8 21V7l8-2v16M11 14h2"/></svg>看建筑内部</button></div><div id="choices22" hidden><button type="button" id="film22"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><path d="M5 3v12l10-6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>观看入场动画</button><button type="button" id="map22">二维找楼</button></div></div>
 <button id="bye20" aria-label="关闭公告" type="button">×</button></dialog>
+<template id="f09front">
+  <div id="f09welcome" tabindex="-1">
+    <div class="f09nav">
+      <div id="f09school"><i aria-hidden="true"></i><span>沧州幼儿师范高等专科学校<small>沧州校区 · 三维导览</small></span></div>
+      <div class="f09links"><button type="button" id="f09about">公告与反馈</button></div>
+    </div>
+    <div class="f09title">
+      <div id="f09eyebrow">校园入场片</div>
+      <h1 id="f09heading">风从北渠来</h1>
+      <div id="f09actions"></div>
+      <div class="f09state" role="status"><i></i><span id="f09status">正在准备三维校园</span><span id="f09size"></span></div>
+    </div>
+  </div>
+</template>
+<dialog id="film09" aria-label="风从北渠来 · 校园入场片" hidden>
+  <video id="f09video" poster="./poster.jpg" playsinline webkit-playsinline preload="none" disablepictureinpicture aria-label="校园入场片《风从北渠来》，约39秒，片尾金色银杏叶掠过居中的 Welcome to 沧州幼专"></video>
+  <img id="f09night" hidden alt=""><div id="f09prepare" role="status" hidden>正在准备开场</div>
+  <div id="f09playbar">
+    <div id="f09controls">
+      <button id="f09pause" type="button" aria-label="暂停" title="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button id="f09sound" type="button" aria-label="静音" title="静音"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path id="f09waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+      <span id="f09clock">0:00 / 0:39</span>
+    </div>
+    <div id="f09busy" role="status">正在准备校园</div>
+    <button id="f09skip" type="button">跳过开场 <span aria-hidden="true">→</span></button>
+    <div id="f09track"><i></i></div>
+  </div>
+  <div id="f09hold" hidden>
+    <div id="f09stage" role="status"></div>
+    <div><button type="button" id="f09retry" hidden>重试</button><button id="f09again" type="button">再看一遍</button>
+    </div>
+  </div>
+  <button id="f09map" type="button">二维找楼</button>
+</dialog>
+<div id="f09sky" hidden>
+  <div id="f09top">
+    <button id="f09replay" title="看完回到当前视角" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 .3 7M4 4v5h5"/></svg>重看开场</button>
+    <button id="f09reset" type="button">回到全景</button><button id="f09labels" type="button" aria-pressed="false">显示楼名</button>
+  </div>
+  <div id="f09tip">拖动转向 · 滚轮缩放</div>
+  <button id="f09more" type="button" aria-expanded="false" aria-controls="f09dock">探索方式 <span>⌃</span></button>
+  <nav id="f09dock" aria-label="探索方式"></nav>
+</div>
+<div id="f09toast" role="status" hidden></div>
+
+<script>
+// Film 09. Native welcome, map and A24 keep their existing event handlers.
+(()=>{
+'use strict';
+const by=id=>document.getElementById(id), body=document.body, hello=by('hello20'), canvas=document.querySelector('#map>canvas');
+const front=by('f09front').content.firstElementChild.cloneNode(true);
+hello.prepend(front);
+const player=by('film09'),movie=by('f09video'),sky=by('f09sky'),entry=window.port.entry;
+const status=by('f09status'),stage=by('f09stage'),again=by('f09again'),skip=by('f09skip');
+const phase=()=>window.campusStart.phase||'queued', reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const preserve=new Map(['film22','next20','map22','inside37'].map(id=>[id,by(id).parentElement]));
+const dialogs=()=>[...document.querySelectorAll('dialog[open]')].some(el=>el!==player&&el!==by('a24load'));
+const parts={queued:'正在准备三维校园',loading:'正在加载三维校园',downloaded:'校园资源已载入',preparing:'正在绘制三维校园',ready:'三维校园已就绪',failed:'三维加载遇到问题，可重试或使用二维地图'};
+let dismissed=false;
+const enabled=()=>window.filmHome09&&!location.hash&&!dismissed;
+function exitForMap(){dismissed=true;useSky(false)}
+by('map22').addEventListener('click',exitForMap);
+const retry=by('f09retry'), night=by('f09night'), rail=by('f09hold');
+let elapsedStart=0,waitingTimers=[],releaseTimer=0,played=false,mediaError=false;
+let state='idle',replay=false,armed=false,preparing=false,ticket=0,held=null,feedback=false,autoResume=false,openTimer=0,toastTimer=0,tipTimer=0,fade=null;
+function announce(message){
+ const t=by('f09toast');t.textContent=message;t.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3300);
+}
+function manageFirst(first){
+ if(!first){
+   for(const [id,p] of preserve)p.append(by(id));
+   by('next20').innerHTML='进入校园 <span aria-hidden="true">→</span>';
+   hello.setAttribute('aria-labelledby','welcome20');hello.setAttribute('aria-describedby','text20');
+   return;
+ }
+ by('f09school').querySelector('i').replaceChildren(hello.querySelector('.brand22 img').cloneNode());
+ by('f09actions').append(by('film22'),by('next20'));
+ const links=front.querySelector('.f09links');
+ links.prepend(by('map22'),by('inside37'));
+ by('film22').innerHTML='<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 2.6v14.8L17 10Z"/></svg>观看开场 <small>约 39 秒</small>';
+ by('next20').innerHTML='直接进校园 <span aria-hidden="true">→</span>';
+ hello.setAttribute('aria-labelledby','f09heading');hello.setAttribute('aria-describedby','f09status');
+ progress();
+}
+function backInfo(){
+ if(!feedback)return false;
+ feedback=false;delete hello.dataset.f09info;
+ hello.setAttribute('aria-labelledby','f09heading');hello.setAttribute('aria-describedby','f09status');
+ by('f09about').focus({preventScroll:true});return true
+}
+by('f09about').onclick=()=>{
+ feedback=true;hello.dataset.f09info='1';
+ hello.setAttribute('aria-labelledby','welcome20');hello.setAttribute('aria-describedby','text20');
+ by('bye20').focus({preventScroll:true})
+};
+function progress(){
+ let q=phase(),a=window.campusA24,txt=parts[q]||parts.queued;
+ if(q==='queued'&&navigator.connection?.saveData)txt='省流模式 · 选择后加载校园';
+ const bytes=q==='loading'&&a?.total?'已校验 '+(a.checked/1e6).toFixed(2)+' / '+(a.total/1e6).toFixed(2)+' MB':'';
+ if(status.textContent!==txt)status.textContent=txt;
+ by('f09size').textContent=bytes;front.dataset.phase=q;
+ const short=q==='ready'?(armed?'校园已就绪':'正在准备全景'):txt;
+ if(by('f09busy').textContent!==short)by('f09busy').textContent=short;
+ by('f09busy').classList.toggle('ok',armed);
+ const map=document.querySelector('dialog.n01map');
+ if(map?.open&&window.filmHome09){
+    const back=map.querySelector('.nmHead button');
+    if(back)back.textContent=q==='ready'?'‹ 进入 3D':q==='failed'?'‹ 返回':'‹ 返回 3D';
+ }
+ if(!elapsedStart)return;
+ const age=performance.now()-elapsedStart,bad=q==='failed';
+ if(!bad&&age<315)return;
+ const long=age>=9995&&!bad;
+ const msg=bad?'三维暂时无法显示':mediaError?'开场暂时无法播放，正在准备校园':long?'校园仍在准备，可先用二维找楼':short;
+ stage.textContent=msg+(!long&&!bad&&bytes?' · '+bytes:'');
+ player.classList.toggle('f09-slow',age>=1995&&!bad);
+ player.classList.toggle('f09-long',long);
+ player.classList.toggle('f09-fault',bad);
+ retry.hidden=!bad;
+ retry.textContent=window.campusStart.retryRoute53?'重试':'重新加载';
+ rail.hidden=false;
+ player.classList.add('f09-show');
+}
+function resetWaiting(){
+ for(const t of waitingTimers)clearTimeout(t);
+ waitingTimers=[];elapsedStart=0;rail.hidden=true;retry.hidden=true;
+ player.classList.remove('f09-show','f09-slow','f09-long','f09-fault');
+}
+function waitUI(){
+ resetWaiting();elapsedStart=performance.now();
+ waitingTimers=[325,2005,10005].map(ms=>setTimeout(progress,ms));progress();
+}
+// During the film choose an early buffered interval. Never schedule new work over the last lights.
+function waitBreak(){
+ if(state!=='playing'||movie.ended||document.hidden)return;
+ // A cached scene can prepare inside the opening poster instead of competing with playback.
+ if(deferredPlay&&performance.now()-chosenAt<660 && !matchMedia('(pointer:coarse)').matches && innerWidth>820)return;
+ if(!deferredPlay&&movie.paused)return;
+ return new Promise(resolve=>{
+   const id=ticket,events=['ended','pause','error','emptied','timeupdate','progress','playing','canplay'];
+   let done=false;
+   function tick(e){
+     if(done)return;
+     const end=state!=='playing'||id!==ticket||movie.ended||movie.error||document.hidden||
+       e?.type==='emptied'||(!deferredPlay&&movie.paused);
+     if(!end){
+       const at=movie.currentTime;
+       if(at<2.5||at>25.5||movie.readyState<3)return;
+       let ahead=0;
+       try{
+         for(let i=0;i<movie.buffered.length;i++)if(movie.buffered.start(i)<=at+.02 && movie.buffered.end(i)>at)ahead=movie.buffered.end(i)-at;
+       }catch{}
+       if(at>22?ahead<8:(ahead<5.6 && !(at>13 && ahead>3.3)))return;
+     }
+     done=true;
+     for(const key of events)movie.removeEventListener(key,tick);
+     document.removeEventListener('visibilitychange',tick);
+     if(document.hidden)resolve();else requestAnimationFrame(()=>resolve())
+   }
+   for(const key of events)movie.addEventListener(key,tick);
+   document.addEventListener('visibilitychange',tick);tick()
+ });
+}
+function useSky(value){
+ body.classList.remove('f09-labels');by('f09labels').textContent='显示楼名';by('f09labels').setAttribute('aria-pressed','false');
+ if(!value)window.film09Camera?.leave();
+ sky.hidden=!value;body.classList.toggle('entry09-live',value);
+ by('f09more').setAttribute('aria-expanded','false');sky.classList.remove('expanded');
+}
+let deferredPlay=null,playTimeout=0;
+function cancelDelay(){
+ stopBusy();
+ clearTimeout(playTimeout);deferredPlay=null;by('f09prepare').hidden=true;
+}
+function dismiss(){
+ resetMovieUI();cancelDelay();
+ resetWaiting();clearTimeout(releaseTimer);clearTimeout(openTimer);autoResume=false;held=null;
+ movie.pause();player.close();player.hidden=true;
+ if(movie.hasAttribute('src')){movie.preload='none';movie.removeAttribute('src');movie.load()}
+}
+function invalidate(ended=false){
+ window.sceneLink.finish(ended===true);
+ ticket++;state='idle';preparing=false;armed=false;replay=false;dismiss();
+}
+function leaveForMap(){
+ invalidate();exitForMap();entry.holdA24();entry.enter22('map');progress()
+}
+function prepare(){
+ if(armed||preparing||phase()!=='ready'||document.hidden||state==='idle'||dialogs())return;
+ const id=ticket;
+ if(replay){armed=true;progress();return}
+ preparing=true;
+ const start=performance.now();
+ const aim=()=>{
+   if(id!==ticket)return;
+   if(document.hidden||dialogs()){preparing=false;return}
+   let ready=false;
+   try{ready=window.film09Camera?.enter()}catch(e){console.error('film camera',e)}
+   if(ready&&canvas.dataset.view==='map-campus'&&canvas.clientHeight&&canvas.clientWidth&&by('status').hidden){
+      useSky(true);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(id!==ticket)return;
+       preparing=false;
+       if(document.hidden||dialogs())return;
+       armed=true;performance.mark('film09-camera-ready');progress();go();
+      }));return;
+   }
+   if(performance.now()-start<3700){requestAnimationFrame(aim);return}
+   invalidate();useSky(false);window.port.start?.('overview');announce('已打开全校查看');
+ };
+ aim();
+}
+function clearFade(){
+ if(fade){fade.remove();fade=null}
+}
+function go(){
+ if(!['waiting','direct'].includes(state)||held!==null||document.hidden||dialogs())return;
+ if(!armed){prepare();return}
+ if(!replay&&!window.film09Camera?.active()){
+   if(!dialogs()&&!document.hidden&&!body.classList.contains('in-field')&&!location.hash&&canvas.dataset.view==='overview'){
+     armed=false;prepare();return;
+   }
+   invalidate();useSky(false);return
+ }
+ const returning=replay;
+ const visible=player.open;
+ const atEnd=state==='waiting';
+
+ clearFade();
+ if(visible&&!reduce.matches&&(atEnd||movie.readyState>=2||tail.naturalWidth)){
+   // Keep a single decoded frame above WebGL, never a second video or a second WebGL scene.
+   const still=document.createElement('canvas');
+   still.width=movie.videoWidth||1280;still.height=movie.videoHeight||720;
+   const mask=still.getContext('2d',{alpha:false});mask.fillStyle='#0c2023';mask.fillRect(0,0,still.width,still.height);
+   const source=(atEnd||!night.hidden)&&tail.complete&&tail.naturalWidth?tail:movie;
+   try{mask.drawImage(source,0,0,still.width,still.height)}catch{}
+   const mismatch=Math.abs(innerWidth/innerHeight-16/9)>.12||!atEnd||returning;
+   still.id='f09fade';still.setAttribute('aria-hidden','true');body.append(still);fade=still;
+   const effect=still.animate(mismatch?[{opacity:1},{opacity:.83,filter:'blur(7px)',offset:.36},{opacity:0,filter:'blur(10px)'}]:[{opacity:1},{opacity:0}],{duration:mismatch?420:660,fill:'forwards',easing:'ease-in-out'});
+   effect.onfinish=()=>{still.remove();if(fade===still)fade=null};
+ }
+ invalidate(atEnd&&!returning);
+ canvas.focus({preventScroll:true});
+ if(!returning){
+  if(mediaError)announce('影片暂时无法播放，已进入校园。');
+  sky.classList.remove('touched');
+  by('f09tip').textContent=matchMedia('(pointer:coarse)').matches?'单指转向 · 双指缩放':'拖动转向 · 滚轮缩放';
+  clearTimeout(tipTimer);tipTimer=setTimeout(()=>sky.classList.add('touched'),4600);
+ }
+ performance.mark('film09-interactive');
+}
+const tail=new Image();tail.decoding='async';
+function changePhase(){
+ progress();
+ if(state==='idle'){
+    if(phase()==='failed'&&!sky.hidden&&!dialogs()&&!document.hidden){useSky(false);direct()}
+    return
+ }
+ if(phase()==='failed'){
+   armed=false;preparing=false;
+   if(state==='idle'||state==='playing'){deferredPlay?.();return}
+   progress();return
+ }
+ if(phase()==='ready'){prepare();go();if(deferredPlay)requestAnimationFrame(()=>requestAnimationFrame(()=>deferredPlay?.()))}
+}
+function direct(){
+ resetMovieUI();cancelDelay();clearTimeout(openTimer);clearTimeout(releaseTimer);held=null;
+ state='direct';movie.pause();
+ player.classList.remove('f09-clean');player.dataset.f09mode='direct';
+ by('f09playbar').hidden=true;night.hidden=false;
+ const showNight=()=>{
+   if(!tail.hasAttribute('src'))tail.src='./night.jpg';
+   if(!night.hasAttribute('src'))night.src='./night.jpg';
+ };
+ if((innerWidth<=820||matchMedia('(pointer:coarse)').matches)&&['queued','loading'].includes(phase())){
+   // Keep the static welcome backdrop while the critical model fetch finishes.
+   const token=ticket;
+   night.hidden=true;
+   const later=()=>{
+     if(token===ticket&&state==='direct'&&['queued','loading'].includes(phase()))return;
+     window.removeEventListener('campus22-phase',later);
+     if(token===ticket&&state==='direct'){
+       showNight();
+       const show=()=>{if(token===ticket&&state==='direct'&&night.naturalWidth)night.hidden=false};
+       if(night.complete)show();else night.addEventListener('load',show,{once:true});
+     }
+   };
+   window.addEventListener('campus22-phase',later);
+ }else showNight();
+ if(!player.open){player.hidden=false;player.showModal()}
+ if(!armed && movie.hasAttribute('src')){movie.preload='none';movie.removeAttribute('src');movie.load()}
+ again.hidden=false;again.textContent=played?'再看一遍':'观看开场';
+ waitUI();go()
+}
+function mediaFail(){
+ if(state!=='playing')return;
+ mediaError=true;
+ direct();announce('开场暂时无法播放，已选择进入校园。')
+}
+retry.onclick=()=>{
+ if(phase()!=='failed')return;
+ held=null;resetWaiting();
+ by('retry22').click();
+ if(state==='waiting'||state==='direct')waitUI()
+};
+// The video remains the time source. A tap restores the controls before it can trigger a hidden action.
+let chosenAt=0,barUntil=0, barTask=0, lagTask=0, buffering=false;
+const busyLabel=by('f09prepare');
+function syncChrome(){
+ const t=movie.currentTime;
+ const clean=state==='playing' && t>=32.366667 && !movie.paused && !buffering && performance.now()>=barUntil
+   && !player.querySelector('button:focus-visible');
+ player.classList.toggle('f09-clean',clean);
+}
+function stopBusy(){
+ clearTimeout(lagTask);lagTask=0;
+ if(buffering){buffering=false;busyLabel.hidden=true;syncChrome()}
+ if(!deferredPlay&&movie.paused)busyLabel.hidden=true;
+}
+function resetMovieUI(){
+ stopBusy();clearTimeout(barTask);barTask=0;barUntil=0;
+ busyLabel.hidden=true;
+ player.classList.remove('f09-clean');
+}
+function restoreButtons(){
+ if(state!=='playing')return;
+ clearTimeout(barTask);barUntil=performance.now()+3200;syncChrome();
+ barTask=setTimeout(syncChrome,3260)
+}
+player.addEventListener('click',e=>{
+ if(state==='playing'&&!e.target.closest('button')&&player.classList.contains('f09-clean'))restoreButtons()
+});
+player.addEventListener('focusin',e=>{
+ if(e.target.closest('button')&&e.target.matches(':focus-visible'))restoreButtons()
+});
+player.addEventListener('keydown',e=>{if(e.key==='Tab')restoreButtons()},true);
+function waitingForStream(){
+ if(lagTask||buffering||movie.ended||state!=='playing'||document.hidden)return;
+ const attempt=ticket;
+ lagTask=setTimeout(()=>{
+  lagTask=0;
+  if(attempt!==ticket||state!=='playing'||document.hidden||movie.paused||movie.ended||movie.readyState>=3||deferredPlay)return;
+  buffering=true;
+  busyLabel.textContent='影片缓冲中，可跳过开场';
+  busyLabel.hidden=false;syncChrome()
+ },1550);
+}
+movie.addEventListener('waiting',waitingForStream);
+movie.addEventListener('stalled',waitingForStream);
+movie.addEventListener('canplay',stopBusy);
+movie.addEventListener('timeupdate',()=>{if(buffering&&movie.readyState>=3)stopBusy()});
+
+function timing(){
+ const elapsed=movie.currentTime||0;
+ if(elapsed>=24&&!tail.hasAttribute('src'))tail.src='./night.jpg';
+ syncChrome();
+ by('f09clock').textContent='0:'+String(Math.min(39,Math.floor(elapsed))).padStart(2,'0')+' / 0:39';
+ by('f09track').firstElementChild.style.transform='scaleX('+Math.min(1,elapsed/(movie.duration||39.266666666666666))+')';
+}
+function controls(){
+ if(movie.paused&&!movie.ended){stopBusy();player.classList.remove('f09-clean')}
+ const pa=by('f09pause'),mute=by('f09sound');
+ pa.title=movie.paused?'播放':'暂停';pa.setAttribute('aria-label',pa.title);
+ pa.querySelector('path').setAttribute('d',movie.paused?'M7 4v16l12-8Z':'M8 5v14M16 5v14');
+ mute.title=movie.muted?'开启声音':'静音';mute.setAttribute('aria-label',mute.title);
+ by('f09waves').setAttribute('d',movie.muted?'M17 9l5 6m0-6l-5 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
+}
+function toggle(){
+ if(state!=='playing')return;
+ if(deferredPlay){deferredPlay();return}
+ if(movie.paused)movie.play().catch(()=>{if(movie.error)mediaFail()});else movie.pause();
+}
+function play(){
+ resetMovieUI();chosenAt=performance.now();resetWaiting();clearTimeout(releaseTimer);
+ state='playing';player.dataset.f09mode='play';held=null;night.hidden=true;mediaError=false;
+ by('f09hold').hidden=true;by('f09playbar').hidden=false;
+ skip.innerHTML=replay?'返回校园 <span>→</span>':'跳过开场 <span>→</span>';
+ if(!player.open){player.hidden=false;player.showModal()}
+ if(!movie.hasAttribute('src')||movie.error){
+   const link=navigator.connection;
+   const low=!!link?.saveData||matchMedia('(pointer:coarse)').matches||innerWidth<=820||/^(slow-2g|2g|3g)$/.test(link?.effectiveType||'');
+   movie.preload='auto';movie.src=low?'./film-lite.mp4':'./film.mp4';
+   body.dataset.video=low?'720':'1080'
+ }
+ else movie.currentTime=0;
+ const id=ticket;
+ // When the initial GPU upload has already started, let it finish a short pre-roll
+ // while the chosen MP4 buffers. Network download never blocks playback.
+ const startFilm=()=>{
+   cancelDelay();
+   if(id!==ticket||state!=='playing')return;
+   if(document.hidden){autoResume=true;return}
+   movie.play().catch(async e=>{
+   if(ticket!==id||state!=='playing'||e.name==='AbortError')return;
+   if(e.name==='NotAllowedError'){
+     movie.muted=true;
+     try{await movie.play();return}catch{controls();return}
+   }
+   mediaFail()
+   });
+ };
+ if(!replay&&['loading','downloaded','preparing'].includes(phase())&&!played){
+   movie.play()?.catch(()=>{});movie.pause();deferredPlay=startFilm;
+   by('f09prepare').textContent='正在准备开场';by('f09prepare').hidden=false;
+   const since=performance.now();
+   const onPhone=matchMedia('(pointer:coarse)').matches||innerWidth<=820;
+   function startBuffered(){
+     if(id!==ticket||state!=='playing'||!deferredPlay||document.hidden)return;
+     const delay=performance.now()-since;
+     let buffered=0;
+     try{if(movie.buffered.length)buffered=movie.buffered.end(0)-movie.currentTime}catch{}
+     if(phase()==='ready'||phase()==='failed'||delay>(onPhone?1650:3800)||
+        (['loading','downloaded'].includes(phase())&&delay>=(onPhone?160:400)&&buffered>=(onPhone?0.78:2.2)))return startFilm();
+     if(delay>1450&&phase()==='loading')by('f09prepare').textContent='正在缓冲开场，可直接跳过';
+     playTimeout=setTimeout(startBuffered,onPhone?65:120)
+   }
+   playTimeout=setTimeout(startBuffered,250);
+ }else startFilm();
+ clearTimeout(openTimer);
+ openTimer=setTimeout(()=>{
+   if(id===ticket&&state==='playing'&&!document.hidden&&!movie.paused&&movie.readyState<2){
+      by('f09prepare').hidden=false;
+      buffering=true;syncChrome();by('f09prepare').textContent='正在读取影片，可跳过开场'
+   }
+ },7000);
+ player.focus({preventScroll:true});controls();timing();progress();
+}
+function begin(choice,returning=false){
+ if(state!=='idle')invalidate();
+ clearFade();ticket++;replay=returning;armed=returning;preparing=false;held=null;
+ window.sceneLink.begin(choice==='film',returning);
+ if(choice==='film')play();else direct();
+ changePhase()
+}
+function rewatch(){if(!document.querySelector('dialog[open]'))begin('film',true)}
+movie.onended=()=>{
+ if(state!=='playing'||!movie.ended)return;
+ resetMovieUI();state='waiting';player.classList.remove('f09-clean');player.dataset.f09mode='end';by('f09hold').hidden=false;by('f09playbar').hidden=true;
+ again.hidden=false;again.textContent='再看一遍';waitUI();go();
+};
+movie.addEventListener('playing',()=>{stopBusy();if(!deferredPlay){played=true;by('f09prepare').hidden=true;clearTimeout(openTimer)}controls()});
+movie.addEventListener('error',()=>{if(movie.hasAttribute('src'))mediaFail()});
+movie.ontimeupdate=timing;movie.onpause=movie.onvolumechange=movie.onplay=controls;
+by('f09pause').onclick=toggle;
+by('f09sound').onclick=()=>{movie.muted=!movie.muted;controls()};
+skip.onclick=direct;by('f09map').onclick=leaveForMap;
+again.onclick=play;
+const hold=e=>{
+ if(['waiting','direct'].includes(state)&&e.target.closest('button')){
+    clearTimeout(releaseTimer);held=e.pointerId??'key'
+ }
+};
+const release=()=>{const id=ticket;clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>{if(ticket===id){held=null;go()}},110)};
+window.addEventListener('blur',release);
+player.addEventListener('pointerdown',hold);
+window.addEventListener('pointerup',()=>{if(held!==null)release()},true);
+window.addEventListener('pointercancel',()=>{if(held!==null)release()},true);
+player.oncancel=e=>{e.preventDefault();direct()};
+player.onkeydown=e=>{
+ e.stopPropagation();
+ if(e.key==='Escape'){e.preventDefault();direct();return}
+ if(e.key===' '&&e.target===player){e.preventDefault();toggle();return}
+ if(e.key===' '||e.key==='Enter')hold(e)
+};
+player.onkeyup=()=>{if(held!==null)release()};
+window.addEventListener('campus22-phase',changePhase);
+window.addEventListener('campus09-bytes',progress);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopBusy();autoResume=state==='playing'&&(!movie.paused||!!deferredPlay);cancelDelay();movie.pause();held=null}
+ else{if(autoResume&&state==='playing')movie.play().catch(controls);autoResume=false;changePhase()}
+});
+window.addEventListener('pagehide',()=>{movie.pause();clearFade()});
+window.addEventListener('pageshow',changePhase);
+window.addEventListener('hashchange',()=>{if(location.hash){invalidate();useSky(false)}});
+by('a24load').addEventListener('click',e=>{
+ if(e.target.closest('#a24exit,#a24map,#s03list button')&&state==='direct')invalidate();
+},true);
+by('a24load').addEventListener('close',()=>{if(phase()==='ready')changePhase();else if(hello.open&&state==='direct')invalidate()});
+function watchVisitors(){
+for(const selector of ['#room11','#harbor','dialog.n01map','#finder']){
+ const el=document.querySelector(selector);if(!el)continue;
+ new MutationObserver(()=>{if(el.open&&state!=='idle'){invalidate();useSky(false)}}).observe(el,{attributes:true,attributeFilter:['open']});
+}
+}
+document.addEventListener('DOMContentLoaded',watchVisitors,{once:true});
+const more=by('f09more');
+more.onclick=()=>{let on=sky.classList.toggle('expanded');more.setAttribute('aria-expanded',String(on))};
+for(const b of document.querySelectorAll('#ports [data-port]')){
+ const btn=document.createElement('button');
+ btn.type='button';btn.dataset.route=b.dataset.port;
+ btn.append(b.querySelector('svg').cloneNode(true),b.querySelector('span').firstChild.textContent);
+ btn.onclick=()=>{
+   if(b.dataset.port==='overview'){
+     useSky(false);canvas.focus({preventScroll:true});window.dispatchEvent(new Event('resize'));return;
+   }
+   sky.classList.remove('expanded');more.setAttribute('aria-expanded','false');
+   b.click()
+ };
+ by('f09dock').append(btn);
+}
+by('f09replay').onclick=rewatch;
+
+by('f09reset').onclick=()=>window.film09Camera.reset();
+by('f09labels').onclick=()=>{
+ const on=body.classList.toggle('f09-labels');
+ by('f09labels').setAttribute('aria-pressed',String(on));by('f09labels').textContent=on?'隐藏楼名':'显示楼名'
+};
+const stopFade=()=>{if(state==='idle'){clearFade();sky.classList.add('touched');sky.classList.remove('expanded');more.setAttribute('aria-expanded','false')}};
+for(const ev of ['pointerdown','wheel','keydown'])canvas.addEventListener(ev,stopFade,{capture:true,passive:true});
+new MutationObserver(()=>{
+ if(!sky.hidden&&(body.classList.contains('in-field')||body.dataset.space!=='view'||canvas.dataset.view!=='map-campus'))useSky(false)
+}).observe(body,{attributes:true,attributeFilter:['data-space','class']});
+new MutationObserver(()=>{if(!sky.hidden&&canvas.dataset.view!=='map-campus')useSky(false)}).observe(canvas,{attributes:true,attributeFilter:['data-view']});
+window.campusFilm09={enabled,waitBreak,begin,rewatch,welcome:manageFirst,backInfo,inspect:()=>({state,armed,replay,held,preparing})};
+})();
+</script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id), box=$('hello20'),email=$('addr20'),msg=$('fb20'),open=$('notice20');
@@ -3660,19 +4456,20 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
  function seen(){if(readHere||history.state?.campusWelcome22)return true;try{if(sessionStorage.getItem(key)==='1')return true}catch{}return window.name===key}
  function mark(){readHere=true;try{sessionStorage.setItem(key,'1');if(sessionStorage.getItem(key)==='1')return}catch{}if(!window.name)window.name=key;try{history.replaceState({...history.state,campusWelcome22:true},'')}catch{}}
 
- const direct=!!location.hash||!!location.search,entry=window.port.entry;
+ const direct=!window.filmHome09,entry=window.port.entry;
  const film=$('film22'),map=$('map22'),extra=$('choices22');
  const crest=$('intro-template').content.querySelector('.ci-crest-img');
  box.querySelector('.brand22 i').append(crest.cloneNode());
  const logo=crest.cloneNode();logo.className='load-brand22';logo.alt='沧州幼儿师范高等专科学校';$('status').prepend(logo);
- let first=!direct&&entry.waiting22()&&!seen();
+ let first=!direct&&entry.waiting22()&&(window.demoFilm09||!seen());
  function showFirst(){
    if(!first||document.hidden||box.open||document.querySelector('dialog[open]'))return;
-   if(location.hash||location.search){first=false;return}
+   if(!window.filmHome09||location.hash){first=false;return}
    present()
  }
  function proceed(which){
    const initial=first;
+   if(initial&&window.campusFilm09?.backInfo())return;
    first=false;done();extra.hidden=true;box.removeAttribute('data-first');
    if(initial)entry.enter22(which)
  }
@@ -3684,9 +4481,9 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
  function present(){
    if(document.querySelector('dialog[open]')||document.hidden||(!first&&!open.getClientRects().length))return;
    extra.hidden=!first;
-   if(first)box.dataset.first='1';
+   if(first)box.dataset.first='1';window.campusFilm09?.welcome(first);
    top=window.scrollY;msg.textContent='';box.showModal();
-   $('next20').focus({preventScroll:true});box.scrollTop=0;
+   (first?$('f09welcome'):$('next20')).focus({preventScroll:true});box.scrollTop=0;
    performance.mark(first?'notice22-first':'notice22-open')
  }
  function done(){
@@ -3859,7 +4656,7 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
   window.addEventListener('campus22-phase',refresh);
   window.addEventListener('hashchange',()=>{if(location.hash)ui.dismiss()});
   return ()=>{
-    if(!location.hash&&!location.search&&!document.querySelector('dialog[open]'))
+    if(window.filmHome09&&!document.querySelector('dialog[open]'))
       ui.start(window.campusStart.phase,document.querySelector('#status p').textContent)
   };
 }
@@ -5468,7 +6265,7 @@ by('quick-map').onclick=()=>walk.open(null);by('go-walk').onclick=()=>ui.open(ta
   const waiting=()=>intro?.isConnected&&!by('intro-start')?.hasAttribute('aria-busy');
   const defer=()=>!delivery.entered&&navigator.connection?.saveData&&
     (waiting()||window.port?.entry?.waiting22?.()||by('hello20')?.open);
-  const blocked=()=>document.hidden||map.open||by('harbor').open||by('room11')?.open;
+  const blocked=()=>document.hidden||(map.open&&!window.filmHome09)||by('harbor').open||by('room11')?.open;
   let slow,canRetry=false;
   function phase(name){
     state.phase=name;
@@ -5516,11 +6313,20 @@ by('quick-map').onclick=()=>walk.open(null);by('go-walk').onclick=()=>ui.open(ta
     clearTimeout(slow);
     phase('ready')
   }
+  canvas.addEventListener('webglcontextlost',()=>{if(window.filmHome09)fail('三维连接已中断，可重新加载或使用二维地图。')});
   const watch=new MutationObserver(ready);
   watch.observe(status,{attributes:true,attributeFilter:['hidden']});
   async function activate(){
     if(state.phase!=='downloaded'||blocked())return;
     await pauseForPaint();
+    // Let the controls accept a first tap after a cached load. Never wait for a decision.
+    if (window.filmHome09 && !delivery.entered && window.campusFilm09?.inspect().state==='idle' &&
+        (matchMedia('(pointer:coarse)').matches||innerWidth<=820)) {
+      const since=performance.now();
+      while (!delivery.entered && !document.hidden && !blocked() && performance.now()-since<1550)
+        await new Promise(r=>setTimeout(r,55));
+    }
+    await window.campusFilm09?.waitBreak();
     if(state.phase!=='downloaded'||blocked())return;
     clearTimeout(slow);
     message.textContent='正在准备三维校园…';
@@ -6913,5 +7719,7 @@ const indoor24=(()=>{
  sync()
 })();
 
-</script></body>
+</script><script src="./scenery.js"></script>
+<script>window.mountScenery(sceneLink.controller);</script>
+</body>
 </html>
