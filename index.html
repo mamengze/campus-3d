@@ -63,6 +63,13 @@
 <script id="delivery22">
 window.demoFilm09=location.hostname==='127.0.0.1'&&location.port==='48212'&&location.search==='?demo=wait'&&!location.hash;
 window.filmHome09=!location.hash&&(!location.search||window.demoFilm09);
+let welcomeAt42=document.readyState==='loading'?0:performance.now();
+document.addEventListener('DOMContentLoaded',()=>{welcomeAt42=performance.now()},{once:true});
+function opening42(){
+ return window.filmHome09&&!document.hidden&&!window.campusDelivery22?.entered&&
+  (!welcomeAt42||performance.now()-welcomeAt42<1050)&&
+  (!window.campusFilm09||window.campusFilm09.inspect().state==='idle')
+}
 if(location.hash==='#campus-ack22'&&location.protocol==='file:'){try{history.replaceState({...history.state,campusWelcome22:true},'',location.href.split('#')[0])}catch{}}
 globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(location.protocol);return name=>{if(name==='field.js')name='r62/field-6a335acb752de240.js';else if(name==='campus-mode15.js')name='r62/campus-mode15-814df57d8723f74b.js';return "./"+name+(http&&Object.hasOwn(versions,name)?"?v="+versions[name]:"")}})({"wharf.html":"1a0ed1af33fd0757","field.js":"752b7cc55daec25d","scenes.js":"6a2d7b3ce4da33e3","campus-mode15.js":"f67b52c341fcd7e5","community.png":"0bf2f7a8b790fbd2","other.webp":"23d40a0c9df44737","market.webp":"589ba473c32ab9d4","v11-clinic.jpg":"6d7d86e8d2e97f54","v11-mobile.jpg":"45d296f2fcad7140","r62/field.js":"6f6c1db844076711","r62/field-c5230fe809c670e6.js":"c5230fe809c670e6","r62/campus-mode15.js":"2eca48ffed931b56","r62/campus-mode15-814df57d8723f74b.js":"814df57d8723f74b","r62/field-6a335acb752de240.js":"6a335acb752de240"});
 (function delivery22(){
@@ -137,7 +144,7 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
        const useShelf=primary&&pocket&&!bad.has(hash);
        const prior=useShelf?await localPart(row):null;
        if(controller.signal.aborted||!live49())throw Error('cancel55');
-       const res=prior||await fetch('./a24/'+hash+'.bin'+(demo?'?demo=wait':''),{cache:bad.has(hash)?'reload':'default',signal:controller.signal});
+       const res=prior||await fetch('./a24/'+hash+'.bin'+(demo?'?demo=wait':''),{priority:window.campusFilm09?.inspect().state==='playing'?'low':'auto',cache:bad.has(hash)?'reload':'default',signal:controller.signal});
        if(!res.ok)throw Error('HTTP '+res.status);
        const r=res.body.getReader(),b=new Uint8Array(n);let pos=0;
        const flow={url:res.url,n:0,start:performance.now(),end:0};
@@ -170,18 +177,19 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
  }
  async function run(rows,primary){
    let next=0,failed;
-   const launchAt=performance.now();
+   // Re-evaluate the movie budget at every part boundary, including late detail.
    async function work(lane=0){
      while(!failed&&next<rows.length){
        if(window.filmHome09){
          // Do not spend all three lanes before the first user gesture. Never abort a partial part.
-         const start=performance.now();
          while(live49()&&!failed&&next<rows.length){
            const film=window.campusFilm09;
-           const slots=film?.lanes41?.()??3;
-           const now=performance.now();
-           const opening=primary&&!delivery.entered&&now-launchAt<900&&(!film||film.inspect().state==='idle');
-           if(lane<(opening?1:slots)||now-start>=(lane===0?8300:lane===1?13400:16900))break;
+            const slots=film?.lanes41?.(primary)??3;
+            // Initially let the first small model part through. A timer must not
+            // force the other lanes open during a long video stall.
+            if(primary&&opening42()){
+              if(lane===0&&next===0)break
+            }else if(lane<slots)break;
            await new Promise(resolve=>setTimeout(resolve,90));
          }
          if(!live49()||failed||next>=rows.length)return;
@@ -338,7 +346,12 @@ globalThis.campusAsset38=(function(versions){const http=/^https?:$/.test(locatio
         }
         tag.onload=()=>finish(typeof window.prepareCampusScene==='function');
         tag.onerror=()=>finish(false);
-        document.head.append(tag)
+        function enqueue42(){
+          if(!window.filmHome09||location.protocol==='file:'||(delivery.entered&&window.campusFilm09?.inspect().state!=='playing')||
+             (!opening42()&&(window.campusFilm09?.lanes41?.(false)??3)>0))document.head.append(tag);
+          else setTimeout(enqueue42,120)
+        }
+        enqueue42()
       });
       return job
     }
@@ -4055,7 +4068,7 @@ body header nav #insideNav37{border:0;border-bottom:2px solid #c28828;color:#0b4
   <video id="f09video" poster="./poster.jpg" playsinline webkit-playsinline preload="none" disablepictureinpicture aria-label="校园入场片《风从北渠来》，约39秒，片尾金色银杏叶掠过居中的 Welcome to 沧州幼专"></video>
   <img id="f09night" hidden alt=""><div id="f09prepare" role="status" hidden>正在准备开场</div>
   <div id="f09stream41">
-    <select id="f09quality" aria-label="开场画质"><option value="auto">自动</option><option value="1080">高清 1080p</option><option value="720">省流 720p</option><option value="540">流畅 540p</option></select>
+    <select id="f09quality" aria-label="开场画质"><option value="auto">自动</option><option value="1080">高清 1080p</option><option value="720">省流 720p</option><option value="540">流畅 540p</option><option value="360">弱网 360p</option></select>
     <button type="button" id="f09prebuffer">先缓冲</button>
   </div>
   <div id="f09network41"><span id="f09ahead" hidden></span><button type="button" id="f09mediaRetry" hidden>重连影片</button></div>
@@ -4319,7 +4332,7 @@ function changePhase(){
    if(state==='idle'||state==='playing'){return}
    progress();return
  }
- if(phase()==='ready'){prepare();go();if(deferredPlay&&ahead41(movie)>=1.35)requestAnimationFrame(()=>requestAnimationFrame(()=>deferredPlay?.()))}
+ if(phase()==='ready'){prepare();go()}
 }
 function direct(){
  resetMovieUI();cancelDelay();clearTimeout(openTimer);clearTimeout(releaseTimer);held=null;
@@ -4397,28 +4410,33 @@ function rate41(){
  return 0
 }
 function pick41(rate,hint,compact,save,slow){
- if(save||slow)return 540;
  const speed=rate||hint;
+ if(save||slow||(speed>0&&speed<1.86))return 360;
  if(speed>0&&speed<3.6)return 540;
  return compact||speed<9.7?720:1080
 }
-function budget41(t,head,remaining,quality,stuck){
- if(remaining<=head+.12)return 3;
- const low=quality===540;
- if(head<(low?3.75:3.25)||stuck)return t<(low?8.2:7.2)?0:1;
- if(head<5.2)return 1;
- if(low&&head<9)return 1;
- if(head<9)return 2;
- return 3
+function budget41(t,head,remaining,quality,stuck,primary=true){
+ if(remaining<=head+.06&&!stuck)return 3;
+ if(stuck||!primary)return 0;
+ // Leave enough margin for one entire background request. Release optional
+ // textures only once the remaining movie is resident, or playback is over.
+ const floor=quality===360?11:quality===540?7.5:5.5;
+ if(head<floor)return 0;
+ if(quality===360||head<floor+4)return 1;
+ return head<floor+7?2:3
 }
 function advise41(v){
- if(v.locked||v.stepped||v.quality===540||v.left<2.6||v.head>=v.left-.1||v.grace||v.movingFast)return 0;
- if(v.wait>=2250||v.stalls>=2||v.starved>=2000)
-   return v.quality===1080&&v.rate>=3.85&&v.wait<3000?720:540;
+ if(v.locked||v.quality===360||v.left<2.6||v.head>=v.left-.1||v.grace||v.movingFast)return 0;
+ // Do not get stuck on an intermediate quality after a second network drop.
+ if(v.stepped)return v.wait>=2450||v.stalls>=2||v.starved>=2200?360:0;
+ if(v.wait>=1650||v.stalls>=2||v.starved>=1600){
+   if(v.quality===540||v.rate<1.86)return 360;
+   return v.quality===1080&&v.rate>=3.85&&v.wait<3000?720:540
+ }
  return 0
 }
 const quality41=by('f09quality'),pre41=by('f09prebuffer'),note41=by('f09ahead'),retry41=by('f09mediaRetry');
-const files41={1080:'film.mp4',720:'film-lite.mp4',540:'film-540-ab8c5722da67.mp4'};
+const files41={1080:'film.mp4',720:'film-lite.mp4',540:'film-540-ab8c5722da67.mp4',360:'film-360-0817a5dad0ce.mp4'};
 let active41=null,autoCap41=1080;
 function resetMeter41(){
  const a=active41;
@@ -4440,13 +4458,19 @@ function initial41(){
  const q=pick41(rate,hint,compact,!!net?.saveData,/^(slow-2g|2g|3g)$/.test(net?.effectiveType||'')&&!rate);
  return {rate:rate||hint,q:quality41.value==='auto'?Math.min(q,autoCap41):+quality41.value}
 }
-function lanes41(){
+function lanes41(primary=true){
  const a=active41;
  if(!a||state!=='playing'||movie.ended||movie.error||document.hidden)return 3;
  const age=(performance.now()-a.sourceAt)/1000;
  const head=ahead41(movie),remaining=(movie.duration||39.267)-movie.currentTime;
- if(movie.paused&&!deferredPlay&&!drag09&&!a.waitMeta&&!a.prefill)return head<2?1:3;
- return budget41(age,head,remaining,a.q,movie.seeking||!!a.waitMeta)
+ const seeking=movie.seeking||!!a.waitMeta;
+ if(!seeking&&remaining<=head+.06)return 3;
+ if(!primary||seeking||deferredPlay)return 0;
+ if(movie.paused){
+   if(a.prefill||drag09||a.tap)return 0;
+   return head<5?0:1
+ }
+ return budget41(age,head,remaining,a.q,movie.seeking||!!a.waitMeta||!!deferredPlay,primary)
 }
 function stopWatch41(){
  if(active41)clearInterval(active41.timer);
@@ -4499,7 +4523,7 @@ function hint41(text){
  note41.hidden=!text;
 }
 function fall41(to){
- const a=active41;if(!a||a.stepped||!to||to>=a.q||quality41.value!=='auto'||drag09||endTimer09)return;
+ const a=active41;if(!a||!to||to>=a.q||(a.stepped&&to!==360)||quality41.value!=='auto'||drag09||endTimer09)return;
  const pos=a.waitMeta?.at??movie.currentTime;
  a.stepped=true;autoCap41=to;
  source41(to,pos,true,'auto')
@@ -4519,7 +4543,7 @@ function tick41(){
  const base=series[0];
  if(now-base.time>=1500&&now>a.graceUntil&&!movie.seeking){
    const speed=Math.max(0,(at+head-base.edge)*1000/(now-base.time));
-   a.mediaRate=speed*({1080:6.38,720:2.60,540:1.25})[a.q];
+   a.mediaRate=speed*({1080:6.38,720:2.60,540:1.25,360:.456})[a.q];
  }
  const waitable=!paused&&!deferredPlay&&!drag09&&!endTimer09&&!movie.ended&&!a.fault&&now>a.graceUntil;
  if(head+at>a.lastEnd+.04){a.lastEnd=at+head;a.lastReceive=now}
@@ -4538,7 +4562,8 @@ function tick41(){
  const to=advise41({quality:a.q,rate:a.mediaRate??a.rate,locked:quality41.value!=='auto',stepped:a.stepped,left,head,
    grace:!waitable,movingFast:head>1.4&&!movie.seeking,wait,stalls:a.bumps.length,starved:a.starvedAt?now-a.starvedAt:0});
  if(to&&navigator.onLine!==false){fall41(to);return}
- pre41.textContent=a.fault?'重试影片':paused?'继续播放':'先缓冲';
+ const buttonText=a.fault?'重试影片':paused?'继续播放':'先缓冲';
+ if(pre41.textContent!==buttonText)pre41.textContent=buttonText;
  const long=wait>8000&&now-a.lastReceive>8000;
  retry41.hidden=!long||a.fault;
  const label=head>=left-.1&&left>0?'已缓冲至片尾':'可连续播放 '+head.toFixed(1)+' 秒';
@@ -4658,7 +4683,7 @@ function waitingForStream(){
   lagTask=0;
   if(attempt!==ticket||state!=='playing'||document.hidden||movie.paused||movie.ended||movie.readyState>=3||deferredPlay)return;
   buffering=true;
-  busyLabel.textContent=movie.seeking?'正在定位，可切换画质或跳过':active41?.q===540?'影片缓冲中，可点“先缓冲”或跳过':'影片缓冲中，可换流畅档或跳过';
+  busyLabel.textContent=movie.seeking?'正在定位，可切换画质或跳过':active41?.q===360?'影片缓冲中，可点“先缓冲”或跳过':'影片缓冲中，可换弱网档或跳过';
   busyLabel.hidden=false;syncChrome()
  },1550);
 }
@@ -4688,7 +4713,7 @@ function canSeek09(){
 function timing(){
  const ok=canSeek09(), d=ok?movie.duration:39.266666666666666;
  const elapsed=Math.max(0,Math.min(d,drag09?.at??active41?.waitMeta?.at??(movie.currentTime||0)));
- if(movie.currentTime>=24&&!tail.hasAttribute('src'))tail.src='./night.jpg';
+ if(movie.currentTime>=24&&lanes41(false)>0&&!tail.hasAttribute('src'))tail.src='./night.jpg';
  syncChrome();
  const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  by('f09clock').textContent=stamp(elapsed)+' / '+stamp(d);
@@ -4833,20 +4858,53 @@ function play(){
    if(movie.error)mediaFault41();else{movie.pause();if(active41)active41.tap=true;controls()}
     });
  };
- if(!replay&&!played&&(['loading','downloaded','preparing'].includes(phase())||active41.q===540)){
+ if(!replay&&!played&&(['loading','downloaded','preparing'].includes(phase())||active41.q<=540)){
    movie.play()?.catch(()=>{});movie.pause();deferredPlay=startFilm;
    by('f09prepare').textContent='正在准备开场';by('f09prepare').hidden=false;
-   const since=performance.now();
-   const onPhone=matchMedia('(pointer:coarse)').matches||innerWidth<=820;
-   function startBuffered(){
-     if(id!==ticket||state!=='playing'||!deferredPlay||document.hidden)return;
-     const delay=performance.now()-since;
-     const buffered=ahead41(movie);
-     const low=active41?.q===540;
-     if(delay>(low?4020:onPhone?2450:3200)||buffered>=(low?2.45:onPhone?1.45:2.15))return startFilm();
-     if(delay>1450&&phase()==='loading')by('f09prepare').textContent='正在缓冲开场，可直接跳过';
-     playTimeout=setTimeout(startBuffered,onPhone?65:120)
-   }
+    let since=performance.now(),sample=null;
+    const onPhone=matchMedia('(pointer:coarse)').matches||innerWidth<=820;
+    function startBuffered(){
+     const a=active41;
+     if(!a||id!==ticket||state!=='playing'||!deferredPlay||document.hidden)return;
+     const now=performance.now(),delay=now-since,buffered=ahead41(movie);
+     const weak=a.q===360,low=a.q===540;
+     // A fast document followed by a slow MP4 is common on a cold CDN route.
+     // Choose a sustainable rendition before showing a few frames and stalling.
+     // A buffer of 1.65s is not enough if it only grew by 0.6s per wall second.
+     // Measure growth after the first bytes, excluding connection setup.
+     if(!sample&&buffered>.04)sample={time:now,head:buffered};
+     const windowMs=sample?now-sample.time:0;
+     const growth=windowMs>0?Math.max(0,buffered-sample.head)*1000/windowMs:0;
+     const unsustainable=windowMs>=1000&&delay>=1900&&growth>0&&growth<.82&&buffered<2.6;
+     const barelyStarted=delay>=(low?4500:3100)&&buffered<(low?1.35:1.18);
+     if(!weak&&!a.stepped&&quality41.value==='auto'&&navigator.onLine!==false&&
+         (unsustainable||barelyStarted)&&movie.readyState>=1){
+       const observed=(unsustainable?growth:buffered*1000/delay)*({1080:6.38,720:2.60,540:1.25})[a.q];
+       const q=low||observed<1.86?360:540;
+       a.stepped=true;autoCap41=q;
+       source41(q,0,false,'auto');
+       deferredPlay=startFilm;since=now;sample=null;
+       by('f09prepare').textContent='正在缓冲开场，可直接跳过';by('f09prepare').hidden=false;
+       playTimeout=setTimeout(startBuffered,160);return
+     }
+     const target=weak?4.6:low?3.15:onPhone?1.65:2.25;
+     const cap=weak?6800:low?4950:3400;
+     // If even 360p arrives slower than real time, build a reserve while data
+     // is actually flowing. A tap still plays immediately. Do not trap mobile
+     // engines that suspend preload or browsers with no buffer observations.
+     let hold=false;
+     if(weak&&delay>3800&&buffered>.05&&movie.networkState===2&&now-a.lastReceive<3400){
+       const gain=buffered*1000/delay;
+       const need=Math.max(target,Math.min(31,39.27*(1-gain)+1.2));
+       hold=gain<.92&&buffered<need&&delay<30000
+     }
+     if(!hold&&(buffered>=target||delay>=cap))return startFilm();
+     if(delay>1450){
+       const msg=hold?'网络较慢，正在多缓冲一会儿，可点播放或跳过':'正在缓冲开场，可直接跳过';
+       if(by('f09prepare').textContent!==msg)by('f09prepare').textContent=msg
+     }
+     playTimeout=setTimeout(startBuffered,onPhone?65:105)
+    }
    playTimeout=setTimeout(startBuffered,250);
  }else startFilm();
  clearTimeout(openTimer);
